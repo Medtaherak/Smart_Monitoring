@@ -1,105 +1,160 @@
+"""Send synthetic Smart Monitoring measurements to ThingSpeak."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import time
+from collections.abc import Callable, Mapping
+from typing import Any
 
 import requests
-import time
-import getpass
 
-# ==========================================
-# CONFIGURATION THINGSPEAK
-# ==========================================
+THINGSPEAK_URL = "https://api.thingspeak.com/update"
+API_KEY_ENV = "THINGSPEAK_WRITE_KEY"
+MIN_INTERVAL_SECONDS = 16
+DEFAULT_INTERVAL_SECONDS = 20
+REQUEST_TIMEOUT_SECONDS = 15
 
-API_KEY = getpass.getpass("Entrez votre nouvelle Write API Key : ")
-
-URL = "https://api.thingspeak.com/update"
-
-# ==========================================
-# SCENARIOS DE SIMULATION
-# ==========================================
-
-scenarios = [
-    {
+SCENARIOS: dict[str, dict[str, Any]] = {
+    "normal": {
         "nom": "FONCTIONNEMENT NORMAL",
         "courant": 2.5,
         "similarite": 95,
         "anomalie": 0,
         "etat": 1,
-        "temperature": 30
+        "temperature": 30,
     },
-    {
-        "nom": "SURINTENSITE",
+    "surintensite": {
+        "nom": "SURINTENSITE SIMULEE",
         "courant": 6.5,
         "similarite": 20,
         "anomalie": 1,
         "etat": 1,
-        "temperature": 30
+        "temperature": 30,
     },
-    {
-        "nom": "SURCHAUFFE",
+    "surchauffe": {
+        "nom": "SURCHAUFFE SIMULEE",
         "courant": 2.5,
         "similarite": 25,
         "anomalie": 1,
         "etat": 1,
-        "temperature": 60
-    }
-]
+        "temperature": 60,
+    },
+}
 
-# ==========================================
-# ENVOI DES DONNEES
-# ==========================================
 
-def envoyer_donnees(data):
-
-    params = {
-        "api_key": API_KEY,
+def build_fields(data: Mapping[str, Any]) -> dict[str, Any]:
+    """Map one simulated measurement to the project's five ThingSpeak fields."""
+    return {
         "field1": data["courant"],
         "field2": data["similarite"],
         "field3": data["anomalie"],
         "field4": data["etat"],
-        "field5": data["temperature"]
+        "field5": data["temperature"],
     }
 
+
+def envoyer_donnees(
+    data: Mapping[str, Any],
+    api_key: str,
+    http_get: Callable[..., Any] | None = None,
+) -> bool:
+    """Send one update and report success only when ThingSpeak confirms it."""
+    if http_get is None:
+        http_get = requests.get
+
+    params = {"api_key": api_key, **build_fields(data)}
     try:
-        response = requests.get(
-            URL,
+        response = http_get(
+            THINGSPEAK_URL,
             params=params,
-            timeout=15
+            timeout=REQUEST_TIMEOUT_SECONDS,
         )
-
-        if response.status_code == 200 and response.text.strip() != "0":
-            print("ENVOI REUSSI")
-            print("Numero de l'entree :", response.text)
-        else:
-            print("ECHEC DE L'ENVOI :", response.text)
-
+    except requests.Timeout:
+        print("Échec : délai d’attente réseau dépassé.")
+        return False
     except requests.RequestException as erreur:
-        print("Erreur de connexion :", erreur)
+        # Do not print the exception: request URLs may contain the API key.
+        print(f"Échec : erreur réseau ({type(erreur).__name__}).")
+        return False
+
+    if response.status_code != 200:
+        print(f"Échec : réponse HTTP {response.status_code}.")
+        return False
+
+    body = response.text.strip()
+    try:
+        entry_id = int(body)
+    except ValueError:
+        print("Échec : réponse ThingSpeak inattendue.")
+        return False
+
+    if entry_id <= 0:
+        print("Échec : ThingSpeak n’a pas créé d’entrée (réponse 0).")
+        return False
+
+    print(f"Envoi confirmé par ThingSpeak (entrée {entry_id}).")
+    return True
 
 
-# ==========================================
-# BOUCLE PRINCIPALE
-# ==========================================
+def _print_measurement(data: Mapping[str, Any]) -> None:
+    print(f"\n--- {data['nom']} ---")
+    print(f"Courant       : {data['courant']} A")
+    print(f"Similarité    : {data['similarite']} %")
+    print(f"Anomalie      : {data['anomalie']}")
+    print(f"État NanoEdge : {data['etat']}")
+    print(f"Température   : {data['temperature']} °C")
 
-print("\n================================")
-print(" SIMULATION ESP8266 - THINGSPEAK")
-print("================================")
 
-print("Demarrage de la simulation...\n")
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--scenario",
+        choices=sorted(SCENARIOS),
+        help="n’envoyer qu’un scénario ; sans cette option, les scénarios tournent en boucle",
+    )
+    parser.add_argument(
+        "--once",
+        action="store_true",
+        help="envoyer une seule mesure normale (ou le scénario choisi)",
+    )
+    parser.add_argument(
+        "--interval",
+        type=int,
+        default=DEFAULT_INTERVAL_SECONDS,
+        help=f"intervalle des envois répétés en secondes (minimum {MIN_INTERVAL_SECONDS})",
+    )
+    args = parser.parse_args(argv)
 
-index = 0
+    if not args.once and args.interval < MIN_INTERVAL_SECONDS:
+        parser.error(f"l’intervalle doit être d’au moins {MIN_INTERVAL_SECONDS} secondes")
 
-while True:
+    api_key = os.environ.get(API_KEY_ENV, "").strip()
+    if not api_key:
+        print(f"Configuration manquante : définis la variable {API_KEY_ENV} localement.")
+        return 2
 
-    data = scenarios[index]
+    if args.scenario:
+        selected = [SCENARIOS[args.scenario]]
+    elif args.once:
+        selected = [SCENARIOS["normal"]]
+    else:
+        selected = list(SCENARIOS.values())
 
-    print("\n----------", data["nom"], "----------")
-    print("Courant      :", data["courant"], "A")
-    print("Similarite   :", data["similarite"], "%")
-    print("Anomalie     :", data["anomalie"])
-    print("Etat NanoEdge:", data["etat"])
-    print("Temperature  :", data["temperature"], "C")
+    print("Simulation ThingSpeak — les mesures sont synthétiques.")
+    if args.once or args.scenario:
+        data = selected[0]
+        _print_measurement(data)
+        return 0 if envoyer_donnees(data, api_key) else 1
 
-    envoyer_donnees(data)
+    while True:
+        for data in selected:
+            _print_measurement(data)
+            envoyer_donnees(data, api_key)
+            print(f"Prochaine transmission dans {args.interval} secondes.")
+            time.sleep(args.interval)
 
-    index = (index + 1) % len(scenarios)
 
-    print("\nProchaine transmission dans 20 secondes...")
-    time.sleep(20)
+if __name__ == "__main__":
+    raise SystemExit(main())
