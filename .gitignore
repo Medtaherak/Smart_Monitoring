@@ -37,3 +37,4 @@ htmlcov/
 # Compilation STM32
 **/Debug/
 **/Release/
+.pytest_cache/
