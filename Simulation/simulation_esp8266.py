@@ -1,13 +1,11 @@
-
-import requests
-import time
+"""Simulation de surveillance du courant et de transmission ThingSpeak."""
 import getpass
+import time
+import requests
 
 # ==========================================
 # CONFIGURATION THINGSPEAK
 # ==========================================
-
-API_KEY = getpass.getpass("Entrez votre nouvelle Write API Key : ")
 
 URL = "https://api.thingspeak.com/update"
 
@@ -46,10 +44,10 @@ scenarios = [
 # ENVOI DES DONNEES
 # ==========================================
 
-def envoyer_donnees(data):
-
+def envoyer_donnees(data, api_key):
+    """Envoie les données simulées au canal ThingSpeak."""
     params = {
-        "api_key": API_KEY,
+        "api_key": api_key,
         "field1": data["courant"],
         "field2": data["similarite"],
         "field3": data["anomalie"],
@@ -78,28 +76,38 @@ def envoyer_donnees(data):
 # BOUCLE PRINCIPALE
 # ==========================================
 
-print("\n================================")
-print(" SIMULATION ESP8266 - THINGSPEAK")
-print("================================")
+def main():
+    """Lance la simulation et envoie les scénarios périodiquement."""
+    api_key = getpass.getpass(
+        "Entrez votre Write API Key : "
+    )
 
-print("Demarrage de la simulation...\n")
+    print("\n================================")
+    print(" SIMULATION ESP8266 - THINGSPEAK")
+    print("================================")
 
-index = 0
+    print("Demarrage de la simulation...\n")
 
-while True:
+    index = 0
 
-    data = scenarios[index]
+    while True:
 
-    print("\n----------", data["nom"], "----------")
-    print("Courant      :", data["courant"], "A")
-    print("Similarite   :", data["similarite"], "%")
-    print("Anomalie     :", data["anomalie"])
-    print("Etat NanoEdge:", data["etat"])
-    print("Temperature  :", data["temperature"], "C")
+        data = scenarios[index]
 
-    envoyer_donnees(data)
+        print("\n----------", data["nom"], "----------")
+        print("Courant      :", data["courant"], "A")
+        print("Similarite   :", data["similarite"], "%")
+        print("Anomalie     :", data["anomalie"])
+        print("Etat NanoEdge:", data["etat"])
+        print("Temperature  :", data["temperature"], "C")
 
-    index = (index + 1) % len(scenarios)
+        envoyer_donnees(data, api_key)
 
-    print("\nProchaine transmission dans 20 secondes...")
-    time.sleep(20)
+        index = (index + 1) % len(scenarios)
+
+        print("\nProchaine transmission dans 20 secondes...")
+        time.sleep(20)
+
+
+if __name__ == "__main__":
+    main()

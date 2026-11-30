@@ -26,3 +26,14 @@ venv/
 .env
 .env.*
 secrets.h
+
+# Environnement Vagrant
+.vagrant/
+
+# Couverture Python
+.coverage
+htmlcov/
+
+# Compilation STM32
+**/Debug/
+**/Release/
