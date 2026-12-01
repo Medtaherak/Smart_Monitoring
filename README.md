@@ -49,3 +49,17 @@ Wi-Fi credentials and ThingSpeak API keys must not be committed to this reposito
 ## Author
 
 University Internship Project
+
+## Lot 4 — Intégration DevOps et qualité · Ayoub Bourguiba
+
+Ayoub suit l’historique Git, examine un changement de chaque coéquipier et rassemble les preuves avant la livraison du groupe. Chaque contribution passe par une branche et une pull request vers `main`. Le rapport rattache les constats à une révision, une ligne et une décision de revue.
+
+| Responsabilité | Résultat ou preuve |
+|---|---|
+| Branches, fusions et revue croisée | [Historique Git](docs/preuves/historique-git.png), [revue des trois contributions](docs/revue-devops.md) et [exercice de conflit résolu](docs/preuves/conflit-exercice.txt). |
+| Qualité Python | Pylint sur les deux modules applicatifs, [avant](docs/preuves/pylint-avant.txt) et [après](docs/preuves/pylint-apres.txt) deux corrections de documentation. |
+| Contrôle C et secrets | [Sortie cppcheck](docs/preuves/cppcheck.txt) et [contrôle ciblé des fichiers sensibles](docs/preuves/secrets.md). |
+| Tests après fusion | [51 tests Python réussis](docs/preuves/pytest.txt) sur `d9a7737`, après intégration des PR n° 1 et 3. |
+| SonarQube et version | Analyse conditionnée à un serveur et un scanner disponibles. Après accord sur le périmètre final, rejouer les tests sur le commit de livraison, puis créer le tag selon la convention du groupe. |
+
+Les commandes de reproduction, la portée des contrôles et les points ouverts figurent dans le [rapport du lot 4](docs/revue-devops.md).

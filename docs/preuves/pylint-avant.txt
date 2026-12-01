@@ -1,0 +1,7 @@
+************* Module simulation_esp8266
+Simulation/simulation_esp8266.py:110:0: C0116: Missing function or method docstring (missing-function-docstring)
+************* Module detection
+Simulation/detection.py:12:0: C0115: Missing class docstring (missing-class-docstring)
+
+-----------------------------------
+Your code has been rated at 9.82/10

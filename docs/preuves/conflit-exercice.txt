@@ -1,0 +1,38 @@
+Exercice isolé, indépendant du dépôt partagé.
+$ git init -q -b main
+
+$ git config user.name Exercice Lot 4
+
+$ git config user.email lot4@example.invalid
+
+$ git add suivi.txt
+
+$ git commit -qm Base de démonstration
+
+$ git switch -qc revue-python
+
+$ git commit -qam Revue Python
+
+$ git switch -q main
+
+$ git commit -qam Revue C
+
+$ git merge revue-python
+Auto-merging suivi.txt
+CONFLICT (content): Merge conflict in suivi.txt
+Automatic merge failed; fix conflicts and then commit the result.
+
+$ git status --short
+UU suivi.txt
+
+$ git add suivi.txt
+
+$ git diff --cached --check
+
+$ git commit -qm Conserver les deux lignes de revue
+
+$ git show HEAD:suivi.txt
+Revue C réalisée
+Revue Python réalisée
+
+$ git status --short

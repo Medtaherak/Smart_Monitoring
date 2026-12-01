@@ -1,0 +1,53 @@
+# Rapport de revue DevOps — Smart Monitoring
+
+**Lot 4 · Ayoub Bourguiba · 1er décembre 2026**
+
+La revue porte sur les changements proposés par les trois autres membres et sur la version intégrée de la simulation. Les décisions ci-dessous sont des conclusions techniques à discuter en équipe. Seules les actions visibles dans GitHub constituent des approbations officielles.
+
+## 1. Révisions et périmètre
+
+| Contribution | Révision examinée | État observé dans l’historique |
+|---|---|---|
+| Kossay Yahyaoui, [PR 1](https://github.com/Medtaherak/Smart_Monitoring/pull/1) | 1be3af2 | Intégrée par d9a7737 |
+| Med Taher Akrimi, [PR 2](https://github.com/Medtaherak/Smart_Monitoring/pull/2) | e249bf8 | Révision distincte de main ; même fichier d’envoi que la PR 3 |
+| Mohamed Amine Ayouni, [PR 3](https://github.com/Medtaherak/Smart_Monitoring/pull/3) | 1041bb9 | Intégrée par 54936c3 |
+| Ayoub Bourguiba, [PR 4](https://github.com/Medtaherak/Smart_Monitoring/pull/4) | 6da2e30 | Proposition documentaire ; approbation de Kossay visible dans la capture du 30 novembre |
+
+[Sortie git log complète](preuves/historique-git.txt) · [Vue graphique de la sortie enregistrée](preuves/historique-git.png) · [Capture GitHub de la revue documentaire](preuves/capture-revue-pr4.png).
+
+## 2. Revue croisée
+
+| Membre, fichier et lignes sur sa révision | Constat et conséquence | Priorité, recommandation et décision |
+|---|---|---|
+| Kossay · Simulation/tests/test_detection.py, 107–127 | Le test documente la zone entre seuil et jeu synthétique, puis compare le classement des trois scénarios avec le drapeau envoyé au serveur. Cela couvre une incohérence entre simulation et télémétrie. | Accepté pour la simulation. Conserver la distinction entre les seuils du jeu et les seuils proposés pour le prototype. |
+| Med Taher · Simulation/simulation_esp8266.py, 59–72 | Un HTTP 200 avec un texte vide, négatif ou non numérique satisfait le critère « différent de 0 ». L’affichage de l’exception réseau peut inclure l’URL de requête avec ses paramètres. | Correction demandée avant intégration de cette version. Reprendre la validation de l’identifiant positif et les messages assainis déjà intégrés par la PR 3. Porter les tests supplémentaires séparément. |
+| Mohamed Amine · Simulation/simulation_esp8266.py, 67–98 et Simulation/tests/test_simulation_esp8266.py, 62–95 | L’envoi distingue erreur réseau, HTTP refusé, réponse illisible et identifiant non positif. Les tests injectent un transport factice et contrôlent le texte affiché. | Accepté pour le transport simulé. Amélioration mineure : tester explicitement un identifiant négatif et une réponse vide. Pour un déploiement, vérifier aussi la configuration des journaux du proxy. |
+
+## 3. Exécution des contrôles
+
+Sur une copie de main à d9a7737, Python 3.12.14, pytest 9.2.0, Pylint 4.1.5 et cppcheck 2.22.0. Les tests portent sur la simulation PC et utilisent des doubles pour les appels réseau.
+
+| Contrôle | Résultat | Suite |
+|---|---|---|
+| pytest après fusion des PR 1 et 3 | 51 réussites, 0 échec. [Sortie](preuves/pytest.txt) | Refaire le contrôle sur chaque future fusion. |
+| Pylint initial | 9,82/10. C0116 sur main() du simulateur et C0115 sur SimulationParams. [Sortie](preuves/pylint-avant.txt) | Deux docstrings ajoutées dans cette proposition, sans désactiver de règle. |
+| Pylint et pytest après corrections | 10,00/10 ; 51 tests réussis. [Pylint](preuves/pylint-apres.txt) · [pytest](preuves/pytest-apres-docstrings.txt) | Faire relire les deux ajouts par les responsables des fichiers. |
+| cppcheck sur Core/Src/main.c | Quatre remarques de portée de variables (209, 210, 313, 315), un diagnostic sur le compteur matériel (190) et un paramètre potentiellement const (745). [Sortie](preuves/cppcheck.txt) | Portée : style, faible priorité. Compteur DWT : possible faux positif à vérifier avec les en-têtes CMSIS et les accès volatils de la cible. Paramètre : vérifier le prototype HAL avant modification. |
+| Secrets et fichiers sensibles | Deux alertes qualifiées sur 19 fichiers du périmètre initial. [Détail du contrôle](preuves/secrets.md) | Refaire sur la révision finale et après les changements de configuration. |
+| SonarQube | Scanner et Docker CLI absents de l’environnement de revue, aucun serveur de projet fourni. | Analyse en attente. Si le groupe fournit l’instance et le projet, consigner commit, date, état du quality gate et lien de l’analyse. Garder le jeton hors Git. |
+
+Depuis la racine, avec les outils installés dans l’environnement Python :
+
+```bash
+python -m pip install -r requirements-dev.txt pylint==4.1.5
+python -m pytest -q Simulation/tests
+python -m pylint --persistent=n Simulation/simulation_esp8266.py Simulation/detection.py
+cppcheck --enable=warning,style,performance,portability --std=c11 --quiet Stage_ete_stm/Stage_ete_stm/Core/Src/main.c
+git log --graph --oneline --decorate --all -25
+```
+
+## 4. Conflit et préparation de la version
+
+Dans un dépôt temporaire, deux branches ont modifié la même ligne de suivi. La fusion a signalé le conflit. La résolution a conservé les deux contributions ; le contenu du commit de fusion et le statut propre ont été vérifiés. [Transcription de l’exercice](preuves/conflit-exercice.txt).
+
+Avant le tag, le groupe doit convenir du contenu de la version, traiter la divergence des expéditeurs des PR 2 et 3 et choisir les contributions à intégrer. Sur main synchronisée, relever le SHA, relancer pytest et Pylint, vérifier le statut avec git status et la disponibilité du numéro avec git tag --list. Après accord du groupe, créer un tag annoté sur ce SHA et pousser ce seul tag. Aucun tag de livraison n’a été créé lors de cette revue.
