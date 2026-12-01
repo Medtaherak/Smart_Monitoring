@@ -63,3 +63,7 @@ Ayoub suit l’historique Git, examine un changement de chaque coéquipier et ra
 | SonarQube et version | Analyse conditionnée à un serveur et un scanner disponibles. Après accord sur le périmètre final, rejouer les tests sur le commit de livraison, puis créer le tag selon la convention du groupe. |
 
 Les commandes de reproduction, la portée des contrôles et les points ouverts figurent dans le [rapport du lot 4](docs/revue-devops.md).
+
+## Intégration continue Jenkins
+
+Le [pipeline Jenkins](Jenkinsfile) installe les dépendances de développement, exécute les tests Python et publie les rapports JUnit et de couverture. La [configuration Jenkins](docs/jenkins-ci.md) décrit la création du pipeline multibranche. Les tests utilisent des appels réseau simulés et ne nécessitent pas de clé ThingSpeak.
