@@ -108,6 +108,7 @@ def _print_measurement(data: Mapping[str, Any]) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run the selected simulation and return its process exit code."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--scenario",

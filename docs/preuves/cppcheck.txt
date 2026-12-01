@@ -1,0 +1,24 @@
+Stage_ete_stm/Stage_ete_stm/Core/Src/main.c:209:14: style: The scope of the variable 'pulse_start' can be reduced. [variableScope]
+    uint32_t pulse_start;
+             ^
+Stage_ete_stm/Stage_ete_stm/Core/Src/main.c:210:14: style: The scope of the variable 'pulse_duration' can be reduced. [variableScope]
+    uint32_t pulse_duration;
+             ^
+Stage_ete_stm/Stage_ete_stm/Core/Src/main.c:313:14: style: The scope of the variable 'adc_sample' can be reduced. [variableScope]
+    uint32_t adc_sample;
+             ^
+Stage_ete_stm/Stage_ete_stm/Core/Src/main.c:315:11: style: The scope of the variable 'sample_voltage' can be reduced. [variableScope]
+    float sample_voltage;
+          ^
+Stage_ete_stm/Stage_ete_stm/Core/Src/main.c:190:35: style: Checking if unsigned expression 'timeout_cycles' is less than zero. [unsignedLessThanZero]
+        if ((DWT->CYCCNT - start) > timeout_cycles)
+                                  ^
+Stage_ete_stm/Stage_ete_stm/Core/Src/main.c:185:25: note: 'start' is assigned value 'DWT->CYCCNT' here.
+    uint32_t start = DWT->CYCCNT;
+                        ^
+Stage_ete_stm/Stage_ete_stm/Core/Src/main.c:190:35: note: Unsigned less than zero
+        if ((DWT->CYCCNT - start) > timeout_cycles)
+                                  ^
+Stage_ete_stm/Stage_ete_stm/Core/Src/main.c:745:29: style: Parameter 'file' can be declared as pointer to const [constParameterPointer]
+void assert_failed(uint8_t *file, uint32_t line)
+                            ^

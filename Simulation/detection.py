@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class SimulationParams:
+    """Seuils de démonstration utilisés par le classificateur."""
     courant_max: float = 5.0        # A, seuil de demonstration
     temperature_max: float = 50.0   # degC, seuil de demonstration
 
