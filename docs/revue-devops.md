@@ -9,7 +9,7 @@ La revue porte sur les changements proposés par les trois autres membres et sur
 | Contribution | Révision examinée | État observé dans l’historique |
 |---|---|---|
 | Kossay Yahyaoui, [PR 1](https://github.com/Medtaherak/Smart_Monitoring/pull/1) | 1be3af2 | Intégrée par d9a7737 |
-| Med Taher Akrimi, [PR 2](https://github.com/Medtaherak/Smart_Monitoring/pull/2) | e249bf8 | Révision distincte de main ; même fichier d’envoi que la PR 3 |
+| Med Taher Akrimi, [PR 2](https://github.com/Medtaherak/Smart_Monitoring/pull/2) | e249bf8 | Fermée sans fusion (GitHub : closed, merged=false). Les corrections utiles ont été reprises dans les contributions intégrées, selon le retour de Med Taher. |
 | Mohamed Amine Ayouni, [PR 3](https://github.com/Medtaherak/Smart_Monitoring/pull/3) | 1041bb9 | Intégrée par 54936c3 |
 | Ayoub Bourguiba, [PR 4](https://github.com/Medtaherak/Smart_Monitoring/pull/4) | 6da2e30 | Proposition documentaire ; approbation de Kossay visible dans la capture du 30 novembre |
 
@@ -20,7 +20,7 @@ La revue porte sur les changements proposés par les trois autres membres et sur
 | Membre, fichier et lignes sur sa révision | Constat et conséquence | Priorité, recommandation et décision |
 |---|---|---|
 | Kossay · Simulation/tests/test_detection.py, 107–127 | Le test documente la zone entre seuil et jeu synthétique, puis compare le classement des trois scénarios avec le drapeau envoyé au serveur. Cela couvre une incohérence entre simulation et télémétrie. | Accepté pour la simulation. Conserver la distinction entre les seuils du jeu et les seuils proposés pour le prototype. |
-| Med Taher · Simulation/simulation_esp8266.py, 59–72 | Un HTTP 200 avec un texte vide, négatif ou non numérique satisfait le critère « différent de 0 ». L’affichage de l’exception réseau peut inclure l’URL de requête avec ses paramètres. | Correction demandée avant intégration de cette version. Reprendre la validation de l’identifiant positif et les messages assainis déjà intégrés par la PR 3. Porter les tests supplémentaires séparément. |
+| Med Taher · Simulation/simulation_esp8266.py, 59–72 | Un HTTP 200 avec un texte vide, négatif ou non numérique satisfait le critère « différent de 0 ». L’affichage de l’exception réseau peut inclure l’URL de requête avec ses paramètres. | Constat historique sur la version fermée. La PR 3 intégrée vérifie un identifiant positif et limite les informations affichées lors des erreurs réseau. Aucune fusion de la PR 2 à effectuer. |
 | Mohamed Amine · Simulation/simulation_esp8266.py, 67–98 et Simulation/tests/test_simulation_esp8266.py, 62–95 | L’envoi distingue erreur réseau, HTTP refusé, réponse illisible et identifiant non positif. Les tests injectent un transport factice et contrôlent le texte affiché. | Accepté pour le transport simulé. Amélioration mineure : tester explicitement un identifiant négatif et une réponse vide. Pour un déploiement, vérifier aussi la configuration des journaux du proxy. |
 
 ## 3. Exécution des contrôles
@@ -46,8 +46,32 @@ cppcheck --enable=warning,style,performance,portability --std=c11 --quiet Stage_
 git log --graph --oneline --decorate --all -25
 ```
 
+### Traçabilité des exécutions de pytest
+
+Rejeu du 1er décembre dans une copie propre de chaque commit, avec la commande `python -m pytest -q Simulation/tests`. Le nombre correspond aux tests présents dans chaque révision.
+
+| Révision | SHA Git complet testé | Résultat |
+|---|---|---|
+| Fusion PR 3 | `54936c3977a64a64eafd17006b430fe54e75a1db` | 8 réussites |
+| Fusion PR 1, après la PR 3 | `d9a7737516436555fd9aa0ae9041558e9074692b` | 51 réussites |
+| Lot 4, deux docstrings ajoutées | `fd83b230532cf7dce10feb901433087b9f8b03a4` | 51 réussites |
+| Fusion PR 6 dans main | `0bbe6aae3093d5ba2e93776b62d2ae0df080fba2` | 51 réussites |
+| main vérifiée après fusion PR 8 | `691e409b0616758699115a687f2cb816875637f1` | 51 réussites |
+
+Les 51 tests du contrôle initial ont été exécutés après la fusion de la PR 1. Le commit de fusion antérieur de la PR 3 contenait alors huit tests. La vérification après fusion du lot 4 correspond à la ligne PR 6. [Journal du rejeu](preuves/pytest-par-revision.txt).
+
+### Suivi des retours
+
+| Membre | Retour documenté | Confirmation attendue |
+|---|---|---|
+| Med Taher | A signalé la clôture sans fusion de sa PR 2 et la reprise des corrections utiles. Rapport rectifié. | Confirmer que la formulation corrigée restitue son retour. |
+| Kossay | [Approbation globale de la PR 6](https://github.com/Medtaherak/Smart_Monitoring/pull/6#pullrequestreview-6129963194). | Confirmer explicitement la docstring de SimulationParams dans Simulation/detection.py et le constat sur les seuils synthétiques. |
+| Mohamed Amine | Demande de revue adressée sur la PR 6. | Confirmer la docstring de main() dans Simulation/simulation_esp8266.py et le constat sur les réponses ThingSpeak invalides. |
+
+Consigner pour chaque réponse la date, le lien du commentaire et la décision ou la correction correspondante. Le contrôle SonarQube reste en attente de l’environnement. Pylint sur les deux modules applicatifs de main à 691e409 donne 10,00/10.
+
 ## 4. Conflit et préparation de la version
 
 Dans un dépôt temporaire, deux branches ont modifié la même ligne de suivi. La fusion a signalé le conflit. La résolution a conservé les deux contributions ; le contenu du commit de fusion et le statut propre ont été vérifiés. [Transcription de l’exercice](preuves/conflit-exercice.txt).
 
-Avant le tag, le groupe doit convenir du contenu de la version, traiter la divergence des expéditeurs des PR 2 et 3 et choisir les contributions à intégrer. Sur main synchronisée, relever le SHA, relancer pytest et Pylint, vérifier le statut avec git status et la disponibilité du numéro avec git tag --list. Après accord du groupe, créer un tag annoté sur ce SHA et pousser ce seul tag. Aucun tag de livraison n’a été créé lors de cette revue.
+Avant le tag, le groupe doit convenir du contenu de la version, examiner les retours encore attendus et confirmer les contributions incluses. Sur main synchronisée, relever le SHA, relancer pytest et Pylint, vérifier le statut avec git status et la disponibilité du numéro avec git tag --list. Après accord du groupe, créer un tag annoté sur ce SHA et pousser ce seul tag. Aucun tag de livraison n’a été créé lors de cette revue.
