@@ -23,4 +23,4 @@ Les tests de simulation utilisent des appels réseau simulés. Le pipeline ne tr
 - `reports/pytest.xml` : résultats consultables dans l’interface Jenkins.
 - `reports/coverage.xml` : rapport de couverture archivé avec les artefacts du build.
 
-Les rapports sont générés à chaque exécution ; aucun fichier de rapport n’est ajouté au dépôt.
+Les rapports complets sont générés à chaque exécution et restent des artefacts Jenkins. Une synthèse de la première exécution Windows réussie est conservée dans [la preuve du build #3](preuves/jenkins-build-3.md) ; le journal brut n’est pas ajouté au dépôt, car il contient des chemins locaux propres à la machine.
