@@ -26,3 +26,11 @@ venv/
 .env
 .env.*
 secrets.h
+
+# Fichiers temporaires de tests et de simulation
+.pytest_cache/
+.coverage
+.vagrant/
+
+# Fichiers de compilation STM32
+Stage_ete_stm/**/Debug/
