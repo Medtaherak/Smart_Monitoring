@@ -31,6 +31,7 @@ secrets.h
 .pytest_cache/
 .coverage
 .vagrant/
+/reports/
 
 # Fichiers de compilation STM32
 Stage_ete_stm/**/Debug/
