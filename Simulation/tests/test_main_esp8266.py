@@ -58,3 +58,9 @@ def test_boucle_enchaine_les_scenarios_puis_attend(monkeypatch, capsys):
     assert pauses == [sim.DEFAULT_INTERVAL_SECONDS] * 2
     assert envois == [sim.SCENARIOS["normal"]["nom"], sim.SCENARIOS["surintensite"]["nom"]]
     assert "FONCTIONNEMENT NORMAL" in capsys.readouterr().out
+
+
+def test_nombre_scenarios():
+    """Vérifie que les trois scénarios de simulation sont définis."""
+    assert len(sim.SCENARIOS) == 3
+    assert set(sim.SCENARIOS) == {"normal", "surintensite", "surchauffe"}
