@@ -1,6 +1,6 @@
 # Validation locale de l'adaptation TP5
 
-**Date :** 1 décembre 2026
+**Date :** 2 décembre 2026
 **Branche :** `ci/adaptation-smart-monitoring`
 **Environnement :** Windows, Python 3.13.17, virtualenv local ignoré par Git.
 
@@ -24,8 +24,17 @@ Pour contrôler le comportement de blocage sans modifier le code du projet, les 
 
 Il s'agit de vérifications locales du comportement des commandes, pas de builds Jenkins rouges/verts. Aucun défaut n'a été injecté dans les sources et aucun historique de builds d'injection Jenkins n'est revendiqué.
 
-## Portée non validée
+## Validation Jenkins
 
-Le Jenkinsfile adapté n'a pas encore été exécuté par le job Jenkins local. Le build historique #3, avant cette adaptation, avait réussi 51 tests et 98 % de couverture; il ne valide pas les nouveaux stages Pylint et package.
+Le Jenkinsfile adapté a été exécuté par le job Jenkins local après correction de la disponibilité de Python 3.13 pour le service Jenkins.
+
+| Build Jenkins | Source | Résultat |
+|---|---|---|
+| #4 | `ci/adaptation-smart-monitoring`, commit `621c5d9` | Succès; compilation Python; Pylint 10,00/10; 51 tests réussis; couverture lignes/branches 97,57 %; seuil de 85 % dépassé; ZIP, `SHA256SUMS` et rapport XML de couverture archivés. |
+| #6 | `main`, commit `691e409` | Succès; 51 tests réussis; couverture lignes de 98 %; le job a été remis sur le dépôt amont et la branche `main`. Ce build utilise le Jenkinsfile présent sur `main` et ne valide pas les étapes Pylint et package du Jenkinsfile TP5 de la branche d'adaptation. |
+
+Le build #5 a été déclenché automatiquement pendant le changement temporaire de configuration Jenkins et a également réussi sur la branche d'adaptation. Le job est ensuite revenu à sa configuration habituelle `Medtaherak/Smart_Monitoring`, branche `main`.
+
+## Portée non validée
 
 SonarQube, Nexus, Docker Compose de plateforme, déploiement staging et promotion OTA ne sont pas configurés. La simulation est testée avec des appels réseau simulés; aucun test sur matériel réel ni publication ThingSpeak n'a été effectué par ce pipeline.
