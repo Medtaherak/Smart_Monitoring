@@ -62,6 +62,8 @@ Ayoub suit l’historique Git, examine un changement de chaque coéquipier et ra
 | Tests après fusion | [51 tests Python réussis](docs/preuves/pytest.txt) sur `d9a7737`, après intégration des PR n° 1 et 3. |
 | SonarQube et version | Analyse conditionnée à un serveur et un scanner disponibles. Après accord sur le périmètre final, rejouer les tests sur le commit de livraison, puis créer le tag selon la convention du groupe. |
 
+Le contrôle du 2 décembre sur main à `cc8c385` donne 51 tests réussis et 10/10 sur les deux modules Python. La [preuve datée](docs/preuves/controle-2026-12-02.txt) couvre aussi la PR #11 et la fusion locale des PR #9 à #11. La clôture attend les retours ciblés et la validation collective.
+
 Les commandes de reproduction, la portée des contrôles et les points ouverts figurent dans le [rapport du lot 4](docs/revue-devops.md).
 
 ## Intégration continue Jenkins

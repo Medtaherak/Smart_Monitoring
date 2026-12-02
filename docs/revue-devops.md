@@ -1,6 +1,6 @@
 # Rapport de revue DevOps — Smart Monitoring
 
-**Lot 4 · Ayoub Bourguiba · 1er décembre 2026**
+**Lot 4 · Ayoub Bourguiba · 2 décembre 2026**
 
 La revue porte sur les changements proposés par les trois autres membres et sur la version intégrée de la simulation. Les décisions ci-dessous sont des conclusions techniques à discuter en équipe. Seules les actions visibles dans GitHub constituent des approbations officielles.
 
@@ -11,7 +11,7 @@ La revue porte sur les changements proposés par les trois autres membres et sur
 | Kossay Yahyaoui, [PR 1](https://github.com/Medtaherak/Smart_Monitoring/pull/1) | 1be3af2 | Intégrée par d9a7737 |
 | Med Taher Akrimi, [PR 2](https://github.com/Medtaherak/Smart_Monitoring/pull/2) | e249bf8 | Fermée sans fusion (GitHub : closed, merged=false). Les corrections utiles ont été reprises dans les contributions intégrées, selon le retour de Med Taher. |
 | Mohamed Amine Ayouni, [PR 3](https://github.com/Medtaherak/Smart_Monitoring/pull/3) | 1041bb9 | Intégrée par 54936c3 |
-| Ayoub Bourguiba, [PR 4](https://github.com/Medtaherak/Smart_Monitoring/pull/4) | 6da2e30 | Proposition documentaire ; approbation de Kossay visible dans la capture du 30 novembre |
+| Ayoub Bourguiba, [PR 4](https://github.com/Medtaherak/Smart_Monitoring/pull/4) | 6da2e30 | Intégrée dans main par cc8c385. Approbation de Kossay visible dans la capture du 30 novembre |
 
 [Sortie git log complète](preuves/historique-git.txt) · [Vue graphique de la sortie enregistrée](preuves/historique-git.png) · [Capture GitHub de la revue documentaire](preuves/capture-revue-pr4.png).
 
@@ -64,9 +64,9 @@ Les 51 tests du contrôle initial ont été exécutés après la fusion de la PR
 
 | Membre | Retour documenté | Confirmation attendue |
 |---|---|---|
-| Med Taher | A signalé la clôture sans fusion de sa PR 2 et la reprise des corrections utiles. Rapport rectifié. | Confirmer que la formulation corrigée restitue son retour. |
+| Med Taher | A validé explicitement la formulation sur la fermeture sans fusion et la reprise des corrections utiles dans son message transmis à Ayoub. | Retour reçu. |
 | Kossay | [Approbation globale de la PR 6](https://github.com/Medtaherak/Smart_Monitoring/pull/6#pullrequestreview-6129963194). | Confirmer explicitement la docstring de SimulationParams dans Simulation/detection.py et le constat sur les seuils synthétiques. |
-| Mohamed Amine | Demande de revue adressée sur la PR 6. | Confirmer la docstring de main() dans Simulation/simulation_esp8266.py et le constat sur les réponses ThingSpeak invalides. |
+| Mohamed Amine | Demande de revue adressée sur la PR 6. Le retour sur les essais ThingSpeak ne couvre pas les deux questions ci-contre. | Confirmer la docstring de main() dans Simulation/simulation_esp8266.py et le constat sur les réponses ThingSpeak invalides. |
 
 Consigner pour chaque réponse la date, le lien du commentaire et la décision ou la correction correspondante. Le contrôle SonarQube reste en attente de l’environnement. Pylint sur les deux modules applicatifs de main à 691e409 donne 10,00/10.
 
@@ -75,3 +75,19 @@ Consigner pour chaque réponse la date, le lien du commentaire et la décision o
 Dans un dépôt temporaire, deux branches ont modifié la même ligne de suivi. La fusion a signalé le conflit. La résolution a conservé les deux contributions ; le contenu du commit de fusion et le statut propre ont été vérifiés. [Transcription de l’exercice](preuves/conflit-exercice.txt).
 
 Avant le tag, le groupe doit convenir du contenu de la version, examiner les retours encore attendus et confirmer les contributions incluses. Sur main synchronisée, relever le SHA, relancer pytest et Pylint, vérifier le statut avec git status et la disponibilité du numéro avec git tag --list. Après accord du groupe, créer un tag annoté sur ce SHA et pousser ce seul tag. Aucun tag de livraison n’a été créé lors de cette revue.
+
+## 5. Vérification du 2 décembre et revue de la PR #11
+
+| Version | Pytest | Pylint 4.1.5 |
+|---|---:|---|
+| main synchronisée, `cc8c385c8084ccf51c6a5711dd3775683e240dd7` | 51/51 | 10/10 sur les deux modules applicatifs |
+| PR #11, `113a064aa6357f11d816d9547d4fff9404a501e4` | 51/51 | 10/10 sur les modules applicatifs et 10/10 sur les deux fichiers de tests modifiés |
+| Fusion locale de main, #9, #10 et #11 dans cet ordre | 54/54 | Mêmes périmètres et mêmes notes que pour la PR #11 |
+
+La PR #11 centralise les imports via `pythonpath = Simulation` dans pytest.ini. La comparaison des trois fichiers conserve les assertions, les paramètres et les doublures réseau. Les docstrings explicitent notamment le comportement au seuil. Avis technique favorable sur le SHA examiné. Les trois tests supplémentaires de la PR #10 portent sur la reproductibilité du paquet, la vérification de son empreinte et le rejet d’un paquet altéré. Les trois fusions locales se sont appliquées sans conflit. Les PR #9, #10 et #11 étaient ouvertes lors du contrôle. Les copies de test étaient propres avant et après exécution.
+
+[Commandes, sorties, SHA et historique](preuves/controle-2026-12-02.txt). Cppcheck retrouve six diagnostics de style sur le fichier C examiné. Le contrôle ciblé des secrets retrouve les deux faux positifs déjà documentés. La transcription de l’exercice de conflit reste disponible en section 4.
+
+**SonarQube.** Aucun exécutable sonar-scanner ni Docker CLI dans le PATH de cet environnement de revue. Aucune URL de serveur ni clé de projet fournie pour cette analyse. Exécution impossible dans ces conditions. Aucun rapport, score ou Quality Gate disponible.
+
+**Avant livraison.** Recueillir les deux confirmations du tableau de suivi, faire décider par l’équipe quelles PR intégrer, puis relever le nouveau SHA de main et y rejouer Pytest et Pylint. Si les trois PR sont intégrées telles que testées, 54 tests sont attendus. L’accord collectif doit identifier le SHA et le nom du tag. Aucun tag créé dans cette revue.
