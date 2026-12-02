@@ -12,7 +12,7 @@ Ce travail transpose au dépôt Smart_Monitoring les pratiques d’intégration 
 
 Le Jenkinsfile comprend l’installation des dépendances, la compilation de syntaxe Python, Pylint, les tests avec couverture, la création d’une archive et une vérification SHA-256. Le paquet est désormais construit de façon reproductible : mêmes sources, mêmes octets d’archive et même empreinte. Les contrôles locaux sur la révision actuelle ont réussi : **54 tests**, **98 % de couverture combinée lignes/branches**, **Pylint 10/10**, compilation Python et validation de l’empreinte.
 
-Une exécution Jenkins antérieure (#4) a validé la version précédente du pipeline adapté, avec 51 tests et les étapes Pylint et paquetage. La nouvelle étape de vérification d’intégrité et les trois tests du paquetage ajoutés depuis n’ont pas encore de build Jenkins propre à cette dernière révision. Le rapport différencie donc les preuves locales des preuves Jenkins.
+Le build Jenkins #7 a validé le commit final `8695546` de la branche d’adaptation : 54 tests, couverture combinée de 97,70 %, Pylint 10/10, compilation Python, création du ZIP et vérification SHA-256. Le job a ensuite été remis sur le dépôt amont et la branche `main`.
 
 ## 2. Projet et périmètre
 
@@ -30,7 +30,7 @@ Dépôt Git → Jenkins → dépendances Python → compilation de syntaxe
 → contrôle SHA-256 → rapports et paquet archivés par Jenkins
 ```
 
-Le job Jenkins `Smart-Monitoring-CI` a été configuré depuis le dépôt Git et la branche de travail pour l’exécution de validation. Le Jenkinsfile utilise `py -3` sur Windows, nécessaire pour l’agent local, et `python3` sur Unix. Une interrogation périodique du dépôt est configurée dans le Jenkinsfile. La configuration habituelle du job a ensuite été restaurée sur le dépôt amont et `main` ; le job ne suit donc pas en permanence la branche de travail.
+Le job Jenkins `Smart-Monitoring-CI` a été configuré temporairement depuis le dépôt fork et la branche de travail pour l’exécution de validation #7. Le Jenkinsfile utilise `py -3` sur Windows, nécessaire pour l’agent local, et `python3` sur Unix. Une interrogation périodique du dépôt est configurée dans le Jenkinsfile. Après le build, la configuration habituelle du job a été restaurée sur le dépôt amont `Medtaherak/Smart_Monitoring` et la branche `*/main` ; le job ne suit donc pas en permanence la branche de travail.
 
 | Étape | Contrôle appliqué | Résultat attendu |
 |---|---|---|
@@ -68,22 +68,21 @@ Trois tests couvrent les nouveaux outils : reproductibilité de l’archive, acc
 | #4 | Branche `ci/adaptation-smart-monitoring`, commit `621c5d9` | Succès ; compilation Python ; Pylint 10/10 ; 51 tests ; couverture combinée 97,57 % ; ZIP, somme SHA-256 et rapport XML archivés | Valide les stages du Jenkinsfile adapté à cette révision, avant l’ajout du contrôle SHA-256 séparé |
 | #5 | Branche d’adaptation, déclenché lors d’un changement temporaire de configuration | Succès | Exécution de la version précédente du pipeline adapté |
 | #6 | `main`, commit `691e409` | Succès ; 51 tests ; couverture lignes 98 % | Jenkinsfile historique de `main`, ne valide pas les nouvelles étapes Pylint, package et vérification d’intégrité |
+| #7 | `ci/adaptation-smart-monitoring`, commit `8695546711493830ddb1cb96a8c1751f613e4d79` | **Succès en 46 s** ; compilation Python ; Pylint 10/10 ; **54 tests réussis** ; couverture combinée 97,70 % ; ZIP, manifeste SHA-256 et couverture archivés ; étape `Verify package integrity` réussie | Valide la révision finale de l’adaptation et les nouveaux tests et contrôles de paquetage |
 
-Le Stage View du build #4 indiquait environ **1 min 9 s** au total : dépendances 30 s, compilation 1 s, analyse statique 7 s, tests/couverture 6 s, paquetage 1 s et actions post-build environ 0,56 s. Ces durées sont celles du build #4 et ne mesurent pas la nouvelle révision.
-
-La version actuelle du Jenkinsfile doit encore être chargée et exécutée sur Jenkins pour transformer les résultats locaux ci-dessus en preuve Jenkins de la nouvelle étape `Verify package integrity` et des 54 tests. Un build vert antérieur n’est pas présenté comme la preuve de cette modification récente.
+Le Stage View du build #4 indiquait environ **1 min 9 s** au total ; le build #7 de la révision finale a pris **46 s**. Les durées par étape du build #4 ne sont pas utilisées comme mesure du build #7.
 
 ## 5. Correspondance avec le TP5
 
 | Élément du TP5 | Adaptation au projet | État |
 |---|---|---|
-| Dépôt et pipeline versionné | Jenkinsfile versionné sur la branche `ci/adaptation-smart-monitoring` | Réalisé dans la branche ; build #4 valide la version précédente |
+| Dépôt et pipeline versionné | Jenkinsfile versionné sur la branche `ci/adaptation-smart-monitoring` | Réalisé ; build #7 valide la révision finale |
 | Build reproductible | Dépendances Python déclarées ; archive ZIP à métadonnées déterministes | Réalisé pour la simulation Python ; image Docker épinglée absente |
 | Analyse statique | Pylint avec seuil bloquant 10/10 | Réalisé pour les modules Python ciblés |
-| Tests et qualité | Pytest, JUnit, couverture de branches et seuil 85 % | Réalisé ; 54 tests locaux sur la révision actuelle |
+| Tests et qualité | Pytest, JUnit, couverture de branches et seuil 85 % | Réalisé ; 54 tests locaux et Jenkins sur la révision finale |
 | Porte SonarQube | Aucun serveur, scanner, projet ou webhook n’est configuré | Non réalisé ; Pylint n’est pas présenté comme SonarQube |
 | Intégration conteneurisée | Tests réseau simulés ; aucun Compose de services de test | Non réalisé / non adapté aux services actuellement présents |
-| Artefact et intégrité | ZIP reproductible, empreinte SHA-256 et vérification avant archivage | Réalisé localement ; publication Nexus et preuve d’immutabilité distante absentes |
+| Artefact et intégrité | ZIP reproductible, empreinte SHA-256 et vérification avant archivage | ZIP et somme vérifiés puis archivés par Jenkins #7 ; publication Nexus et preuve d’immutabilité distante absentes |
 | Tag de version | Aucun tag `v0.3.0` créé | À décider par l’équipe après validation de la version livrable |
 | Staging et approbation | Aucun environnement staging ou étape de promotion configurés | Non réalisé ; cible et procédure d’approbation à fournir |
 | Déploiement pilote / OTA | Pas de flotte cible ni de journal OTA dans le périmètre testé | Non réalisé ; aucune preuve matérielle revendiquée |
@@ -101,10 +100,10 @@ Les limites suivantes restent explicites :
 - pas de SonarQube ni de Quality Gate distante ;
 - pas de Nexus, de publication distante ou de vérification d’immutabilité par rejeu ;
 - pas d’environnement staging, d’approbation de livraison ou de déploiement OTA ;
-- pas de build Jenkins de la dernière révision avec les trois nouveaux tests et le stage de vérification d’intégrité.
+- aucun audit historique complet du dépôt Git pour rechercher des secrets ;
 
-Pour clôturer ces éléments, il faudra un agent Jenkins équipé de la toolchain STM32 si la compilation firmware est exigée, les URL et accès aux services SonarQube/Nexus, une cible de staging, une politique d’approbation OTA et un lancement Jenkins sur la révision finale. Les secrets éventuels devront être enregistrés dans le magasin de credentials Jenkins, jamais dans le dépôt.
+Pour traiter ces éléments, il faudra un agent Jenkins équipé de la toolchain STM32 si la compilation firmware est exigée, les URL et accès aux services SonarQube/Nexus, une cible de staging et une politique d’approbation OTA. Les secrets éventuels devront être enregistrés dans le magasin de credentials Jenkins, jamais dans le dépôt.
 
 ## 7. Conclusion
 
-La partie CI adaptée à la simulation Python est opérationnelle et sa révision actuelle a passé les contrôles locaux : 54 tests, 98 % de couverture, Pylint 10/10, compilation, paquet reproductible et empreinte vérifiée. Jenkins a également validé une révision antérieure de ce pipeline adapté. La suite du TP5 qui dépend d’infrastructures de livraison ou d’un banc matériel demeure à réaliser avec les ressources correspondantes ; elle n’est pas simulée ni déclarée terminée dans ce rapport.
+La partie CI adaptée à la simulation Python est opérationnelle et sa révision finale a passé les contrôles locaux et Jenkins : 54 tests, 97,70 % de couverture, Pylint 10/10, compilation, paquet reproductible et empreinte vérifiée. La suite du TP5 qui dépend d’infrastructures de livraison ou d’un banc matériel demeure à réaliser avec les ressources correspondantes ; elle n’est pas simulée ni déclarée terminée dans ce rapport.

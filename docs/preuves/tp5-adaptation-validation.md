@@ -27,10 +27,11 @@ Les trois nouveaux tests vérifient la reproductibilité, l’acceptation d’un
 | #4 | `ci/adaptation-smart-monitoring`, commit `621c5d9` | Réussi : 51 tests, Pylint 10/10, couverture combinée 97,57 %, compilation Python, ZIP et empreinte archivés. Il précède l’ajout de l’étape Jenkins distincte `Verify package integrity`. |
 | #5 | Branche d’adaptation | Réussi sur le pipeline précédent, déclenché pendant un changement temporaire de configuration. |
 | #6 | `main`, commit `691e409` | Réussi : 51 tests et couverture lignes 98 %, avec le Jenkinsfile historique de `main`; ne valide pas les nouveaux stages de l’adaptation. |
+| #7 | `ci/adaptation-smart-monitoring`, commit `8695546711493830ddb1cb96a8c1751f613e4d79` | **Réussi en 46 s** : compilation Python, Pylint 10/10, **54 tests**, couverture combinée 97,70 %, ZIP et `SHA256SUMS` archivés ; `Verify package integrity` réussi. |
 
-Le Stage View de #4 indiquait environ 1 min 9 s : dépendances 30 s, compilation 1 s, Pylint 7 s, tests/couverture 6 s, paquetage 1 s et post-actions environ 0,56 s. Ces temps ne sont pas ceux de la révision actuelle.
+Le Stage View de #4 indiquait environ 1 min 9 s. Le build final #7 a duré 46 s ; les durées détaillées de #4 ne sont pas extrapolées au build #7.
 
-**État de preuve :** les dernières modifications sont validées en local ; un nouveau build Jenkins de la révision finale reste nécessaire. Les builds historiques ci-dessus ne sont pas utilisés pour prétendre que ce nouveau build a déjà eu lieu.
+**État de preuve :** le build #7 valide le commit final et tous les stages du Jenkinsfile adapté, y compris l’étape de contrôle SHA-256. Après cette validation, le job Jenkins a été restauré sur le dépôt amont et `*/main`.
 
 ## Limites d’infrastructure
 
