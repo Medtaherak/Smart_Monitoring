@@ -1,9 +1,9 @@
 # Preuve d'exécution Jenkins — build #3
 
-**Date :** 1 décembre 2026  
-**Job :** `Smart-Monitoring-CI`  
-**Dépôt :** `https://github.com/Medtaherak/Smart_Monitoring.git`  
-**Branche :** `main`  
+**Date :** 1 décembre 2026
+**Job :** `Smart-Monitoring-CI`
+**Dépôt :** `https://github.com/Medtaherak/Smart_Monitoring.git`
+**Branche :** `main`
 **Commit testé :** `cdbd5eb3f3da7d9a91f644b545bfaa23df97e061` (`ci: add Jenkins pipeline for Python tests (#7)`)
 
 ## Résultat
