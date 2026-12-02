@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,7 +18,7 @@ PACKAGE_FILES = (
 
 
 def create_package(output: Path) -> Path:
-    """Create a ZIP containing only the simulation runtime and requirements."""
+    """Create a reproducible ZIP containing the simulation runtime."""
     output = output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
 
@@ -28,7 +28,10 @@ def create_package(output: Path) -> Path:
 
     with ZipFile(output, "w", compression=ZIP_DEFLATED) as archive:
         for path in PACKAGE_FILES:
-            archive.write(ROOT / path, arcname=path.as_posix())
+            info = ZipInfo(path.as_posix(), date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = ZIP_DEFLATED
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, (ROOT / path).read_bytes())
 
     digest = hashlib.sha256(output.read_bytes()).hexdigest()
     checksum_path = output.parent / "SHA256SUMS"

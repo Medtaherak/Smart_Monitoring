@@ -1,75 +1,110 @@
 # Rapport intermédiaire — adaptation du TP5 à Smart_Monitoring
 
-**Projet :** Smart_Monitoring — simulation ESP8266 et détection d'anomalies
+**Projet :** Smart_Monitoring — surveillance intelligente et détection d’anomalies
 **Auteur :** Mohamed Amine Ayouni
 **Équipe :** Med Taher Akrimi, Kossay Yahyaoui, Mohamed Amine Ayouni et Ayoub Bourguiba
-**Date :** 1 décembre 2026
-**État :** adaptation locale en cours; exécution Jenkins après modification à réaliser.
+**Date de mise à jour :** 2 décembre 2026
+**Branche de travail :** `ci/adaptation-smart-monitoring`
 
-## 1. Périmètre du travail
+## 1. Résumé
 
-Le guide TP5 fourni par l'enseignante décrit un projet ThermoNode. Sa chaîne comprend le firmware C, une passerelle, des conteneurs Docker, SonarQube, Nexus, un environnement staging et une flotte pilote OTA. Le dépôt travaillé ici est différent : Smart_Monitoring vise le suivi électrique autour de STM32, ESP8266, NanoEdge AI et ThingSpeak. La partie actuellement testée automatiquement est une simulation Python de l'ESP8266 et de la détection d'anomalies.
+Ce travail transpose au dépôt Smart_Monitoring les pratiques d’intégration et de livraison continue présentées dans le TP5. Le guide fourni porte sur un autre système, ThermoNode, et prévoit une plateforme Docker avec SonarQube, Nexus, un environnement staging et une promotion OTA. Smart_Monitoring contient une simulation ESP8266 et une application de détection d’anomalies en Python, ainsi qu’un projet STM32CubeIDE. L’adaptation cible donc les éléments qui peuvent être vérifiés et exécutés avec les sources et l’environnement actuellement disponibles.
 
-Le TP5 est donc adapté aux composants réellement présents. L'objectif de cette adaptation est de faire exécuter automatiquement la vérification de syntaxe Python, l'analyse statique, les tests, une porte de couverture et la création d'un paquet traçable. Les services et déploiements propres à ThermoNode sont signalés comme non configurés; aucun résultat ne leur est attribué.
+Le Jenkinsfile comprend l’installation des dépendances, la compilation de syntaxe Python, Pylint, les tests avec couverture, la création d’une archive et une vérification SHA-256. Le paquet est désormais construit de façon reproductible : mêmes sources, mêmes octets d’archive et même empreinte. Les contrôles locaux sur la révision actuelle ont réussi : **54 tests**, **98 % de couverture combinée lignes/branches**, **Pylint 10/10**, compilation Python et validation de l’empreinte.
 
-## 2. Architecture CI adaptée
+Une exécution Jenkins antérieure (#4) a validé la version précédente du pipeline adapté, avec 51 tests et les étapes Pylint et paquetage. La nouvelle étape de vérification d’intégrité et les trois tests du paquetage ajoutés depuis n’ont pas encore de build Jenkins propre à cette dernière révision. Le rapport différencie donc les preuves locales des preuves Jenkins.
 
-Le flux prévu est :
+## 2. Projet et périmètre
+
+Le dépôt comprend des sources de simulation Python et de détection, des tests automatisés, un projet STM32F407 généré avec STM32CubeIDE et un dossier Arduino. Le flux Jenkins retenu vérifie actuellement la simulation Python. Il ne constitue pas une compilation du firmware ni une validation sur carte.
+
+Le répertoire STM32 contient une configuration Eclipse/STM32CubeIDE et un linker script, mais aucun Makefile autonome identifié. Les outils `arm-none-eabi-gcc`, `make`, Docker et STM32CubeIDE CLI ne sont pas disponibles dans l’environnement de travail observé. Ajouter une étape de compilation STM32 sans ces prérequis ferait échouer le job ou produirait une fausse validation ; cette étape reste donc à configurer quand l’outilchain et sa version seront disponibles sur l’agent Jenkins.
+
+Les appels réseau de la simulation sont substitués dans les tests. Le pipeline ne transmet pas de données à ThingSpeak et n’utilise aucune clé ThingSpeak. Les résultats décrivent la simulation logicielle uniquement.
+
+## 3. Chaîne d’intégration mise en place
 
 ```text
-GitHub (main) → job Jenkins Smart-Monitoring-CI → dépendances Python
-→ compilation de syntaxe → Pylint → pytest et couverture → ZIP + SHA-256
-→ rapports et artefacts archivés dans Jenkins
+Dépôt Git → Jenkins → dépendances Python → compilation de syntaxe
+→ Pylint → pytest + JUnit + couverture → ZIP reproductible
+→ contrôle SHA-256 → rapports et paquet archivés par Jenkins
 ```
 
-Le job Jenkins déjà utilisé est un pipeline unique configuré depuis le dépôt SCM sur `main`. Le Jenkinsfile adapté active une interrogation périodique toutes les deux minutes. Un premier lancement manuel après la mise à jour est nécessaire pour que Jenkins charge le nouveau trigger.
+Le job Jenkins `Smart-Monitoring-CI` a été configuré depuis le dépôt Git et la branche de travail pour l’exécution de validation. Le Jenkinsfile utilise `py -3` sur Windows, nécessaire pour l’agent local, et `python3` sur Unix. Une interrogation périodique du dépôt est configurée dans le Jenkinsfile. La configuration habituelle du job a ensuite été restaurée sur le dépôt amont et `main` ; le job ne suit donc pas en permanence la branche de travail.
 
-Les appels réseau de la simulation sont simulés dans les tests. Le pipeline n'écrit pas sur ThingSpeak et n'a besoin d'aucun secret ThingSpeak. Le paquet ne contient que le README, les deux modules Python applicatifs et les dépendances runtime de la simulation.
-
-## 3. Étapes du pipeline
-
-| Stage | Contrôle ou commande | Rapport / porte | Résultat local |
-|---|---|---|---|
-| Install Python dependencies | `pip install -r requirements-dev.txt` | Prépare pytest, pytest-cov et Pylint | Dépendances installées dans le virtualenv local |
-| Build Python simulation | `python -m compileall -q Simulation` | Arrêt si erreur de syntaxe | Réussi |
-| Static analysis | Pylint 4.1.5 sur `detection.py` et `simulation_esp8266.py` | Porte fixée à 10/10 | 10.00/10 |
-| Tests and coverage gate | pytest sur `Simulation/tests`, mesure lignes et branches | JUnit; couverture totale minimale 85 % | 51 tests, 97.57 % |
-| Package simulation | Script de paquetage Python | ZIP et SHA-256 | ZIP produit; empreinte vérifiée |
-
-Le seuil de couverture de 85 % est un seuil global combinant lignes et branches fourni par pytest-cov. Le rapport affiche séparément les branches observées. Il ne s'agit pas d'une porte SonarQube.
-
-## 4. Résultats et preuves locales
-
-La validation locale effectuée avec Python 3.13.17 a donné :
-
-- vérification de syntaxe réussie;
-- Pylint 4.1.5 : 10.00/10;
-- 51 tests passés;
-- couverture globale combinée : 97.57 %, arrondie à 98 % dans le rapport terminal;
-- ZIP de la simulation construit et empreinte SHA-256 correspondante.
-
-Le seuil Pylint a été contrôlé avec un seuil temporaire de 10.1 : le code de retour était non nul. La porte de couverture a aussi été contrôlée avec un seuil temporaire de 100 % : les 51 tests passaient, mais la commande échouait au contrôle de couverture (97.57 %). Ces contrôles démontrent localement que les seuils peuvent bloquer le pipeline. Aucun défaut n'a été ajouté aux sources pour ces essais.
-
-La preuve détaillée des commandes et de leurs limites figure dans `docs/preuves/tp5-adaptation-validation.md`. Le build Jenkins #3 documenté précédemment a réussi 51 tests et 98 % de couverture avec l'ancien Jenkinsfile. Il ne constitue pas une preuve d'exécution Jenkins des stages Pylint et paquetage ajoutés ici. Le Jenkinsfile adapté doit encore être chargé et exécuté sur l'instance Jenkins.
-
-## 5. Correspondance avec les étapes du guide TP5
-
-| Étape du guide | Adaptation à Smart_Monitoring | État |
+| Étape | Contrôle appliqué | Résultat attendu |
 |---|---|---|
-| Plateforme Jenkins/SonarQube/Nexus | Jenkins local est déjà installé; aucun stack Docker de plateforme ou service Sonar/Nexus n'est présent dans le dépôt. | Jenkins disponible; Sonar/Nexus non configurés |
-| Image de build reproductible | Le projet ne possède pas `ci/Dockerfile.build` ni un environnement Docker configuré. Les dépendances de développement sont déclarées dans `requirements-dev.txt`, mais il n'y a pas d'image épinglée. | Partiel |
-| Build et analyse statique | Compilation de syntaxe Python et Pylint sur les modules de simulation. Le build du firmware STM32/ESP8266 n'est pas défini dans ce pipeline. | Adapté et testé localement |
-| Tests et qualité | Pytest avec JUnit et seuil de couverture; contrôle local des seuils bloquants. | Adapté et testé localement |
-| SonarQube Quality Gate | Aucun serveur, projet, scanner ou token n'est configuré. Pylint est conservé comme analyse statique locale, sans prétendre remplacer Sonar. | Non fait |
-| Tests d'intégration conteneurisés | Les tests actuels sont des tests de simulation et utilisent des appels réseau simulés; aucun broker ou service gateway du TP ThermoNode n'est présent. | Non applicable au périmètre actuel |
-| Publication d'artefacts Nexus | La simulation est empaquetée en ZIP et son hash vérifié; Jenkins doit archiver le ZIP. Aucun Nexus n'est configuré et l'immutabilité d'un dépôt distant n'est pas démontrée. | Partiel |
-| Staging et promotion pilote OTA | Aucun endpoint staging ni flotte de nœuds OTA n'existe dans le projet. Pas de test matériel réel. | Non fait / hors périmètre actuel |
-| Rapport et historique rouge/vert Jenkins | Une synthèse des validations locales est disponible. Il faut exécuter le Jenkinsfile modifié et collecter les preuves Jenkins; les tests locaux à seuil forcé ne sont pas des builds Jenkins. | Partiel |
+| Install Python dependencies | Installation depuis `requirements-dev.txt` | Environnement prêt pour les outils de qualité |
+| Build Python simulation | `compileall` sur `Simulation` et `tools` | Échec du build si une erreur de syntaxe est détectée |
+| Static analysis | Pylint sur les modules applicatifs, seuil 10/10 | Échec si le score descend sous le seuil |
+| Tests and coverage gate | Pytest, rapport JUnit, couverture lignes et branches, seuil 85 % | Échec si les tests échouent ou si la couverture est insuffisante |
+| Package simulation | Création de `smart-monitoring-simulation.zip` et `SHA256SUMS` | Archive limitée aux fichiers nécessaires à la simulation |
+| Verify package integrity | Recalcul et comparaison du SHA-256 avec le manifeste | Échec si le ZIP est absent, altéré ou si le manifeste ne correspond pas |
+| Post actions | Publication JUnit et archivage des rapports et artefacts | Résultats consultables dans Jenkins |
 
-## 6. Sécurité, limites et prochaines actions
+Le script de paquetage écrit des métadonnées ZIP fixes et un ordre de fichiers stable. Le contrôle d’intégrité est une porte distincte du pipeline. Cela rend le paquet local reproductible et détecte une altération après création. Cela ne remplace pas un dépôt distant immuable tel que Nexus.
 
-Le pipeline ne nécessite pas de clé ThingSpeak puisque les tests sont simulés. Aucun jeton ni mot de passe n'a été ajouté au dépôt. L'artefact de simulation n'est ni un firmware compilé ni un paquet livré à un appareil.
+## 4. Vérifications et résultats
 
-Les étapes encore dépendantes de l'environnement sont : installer/configurer SonarQube et Nexus si l'enseignante exige leur démonstration; fournir une cible staging et une politique d'approbation si un déploiement est attendu; définir comment compiler les firmware réels avec leurs toolchains; puis exécuter le nouveau Jenkinsfile sur Jenkins et enregistrer sa sortie console, sa Stage View, les rapports et la durée de chaque stage. La validation sur matériel réel reste distincte de la simulation.
+### 4.1 Révision de travail — validation locale
 
-Le rapport final du TP devra être complété avec le numéro et la durée du build Jenkins adapté, les captures d'écran demandées, les résultats des services effectivement configurés et les décisions de l'équipe sur tag/version. Aucune livraison v0.3.0 n'est créée automatiquement par cette adaptation.
+Les commandes ont été exécutées avec Python 3.13.17 et l’environnement virtuel du projet :
+
+- `compileall` sur les sources Python et les outils : réussi ;
+- Pylint 4.1.5 sur `Simulation/detection.py` et `Simulation/simulation_esp8266.py` : **10,00/10** ;
+- Pytest sur `Simulation/tests` : **54 tests réussis** ;
+- couverture combinée : **97,70 %** (98 % arrondi), contre 97,57 % sur la révision précédente à 51 tests ;
+- création du ZIP : réussie ;
+- seconde création à partir des mêmes sources : octets identiques ;
+- vérification SHA-256 du ZIP : réussie ;
+- test négatif de l’intégrité : l’ajout de données au ZIP fait échouer la vérification du manifeste.
+
+Trois tests couvrent les nouveaux outils : reproductibilité de l’archive, acceptation d’une empreinte correcte et rejet d’une archive altérée. Les tests ne modifient pas les sources applicatives.
+
+### 4.2 Exécutions Jenkins déjà observées
+
+| Build | Révision / source | Résultat constaté | Portée |
+|---|---|---|---|
+| #4 | Branche `ci/adaptation-smart-monitoring`, commit `621c5d9` | Succès ; compilation Python ; Pylint 10/10 ; 51 tests ; couverture combinée 97,57 % ; ZIP, somme SHA-256 et rapport XML archivés | Valide les stages du Jenkinsfile adapté à cette révision, avant l’ajout du contrôle SHA-256 séparé |
+| #5 | Branche d’adaptation, déclenché lors d’un changement temporaire de configuration | Succès | Exécution de la version précédente du pipeline adapté |
+| #6 | `main`, commit `691e409` | Succès ; 51 tests ; couverture lignes 98 % | Jenkinsfile historique de `main`, ne valide pas les nouvelles étapes Pylint, package et vérification d’intégrité |
+
+Le Stage View du build #4 indiquait environ **1 min 9 s** au total : dépendances 30 s, compilation 1 s, analyse statique 7 s, tests/couverture 6 s, paquetage 1 s et actions post-build environ 0,56 s. Ces durées sont celles du build #4 et ne mesurent pas la nouvelle révision.
+
+La version actuelle du Jenkinsfile doit encore être chargée et exécutée sur Jenkins pour transformer les résultats locaux ci-dessus en preuve Jenkins de la nouvelle étape `Verify package integrity` et des 54 tests. Un build vert antérieur n’est pas présenté comme la preuve de cette modification récente.
+
+## 5. Correspondance avec le TP5
+
+| Élément du TP5 | Adaptation au projet | État |
+|---|---|---|
+| Dépôt et pipeline versionné | Jenkinsfile versionné sur la branche `ci/adaptation-smart-monitoring` | Réalisé dans la branche ; build #4 valide la version précédente |
+| Build reproductible | Dépendances Python déclarées ; archive ZIP à métadonnées déterministes | Réalisé pour la simulation Python ; image Docker épinglée absente |
+| Analyse statique | Pylint avec seuil bloquant 10/10 | Réalisé pour les modules Python ciblés |
+| Tests et qualité | Pytest, JUnit, couverture de branches et seuil 85 % | Réalisé ; 54 tests locaux sur la révision actuelle |
+| Porte SonarQube | Aucun serveur, scanner, projet ou webhook n’est configuré | Non réalisé ; Pylint n’est pas présenté comme SonarQube |
+| Intégration conteneurisée | Tests réseau simulés ; aucun Compose de services de test | Non réalisé / non adapté aux services actuellement présents |
+| Artefact et intégrité | ZIP reproductible, empreinte SHA-256 et vérification avant archivage | Réalisé localement ; publication Nexus et preuve d’immutabilité distante absentes |
+| Tag de version | Aucun tag `v0.3.0` créé | À décider par l’équipe après validation de la version livrable |
+| Staging et approbation | Aucun environnement staging ou étape de promotion configurés | Non réalisé ; cible et procédure d’approbation à fournir |
+| Déploiement pilote / OTA | Pas de flotte cible ni de journal OTA dans le périmètre testé | Non réalisé ; aucune preuve matérielle revendiquée |
+| Historique rouge/vert de Jenkins | Builds adaptés #4 et #5 réussis ; #6 valide l’ancien pipeline sur main | Injection de seuils vérifiée localement, sans build Jenkins rouge dédié |
+
+Les seuils ont aussi été testés localement avec des valeurs volontairement impossibles : Pylint échoue avec 10,1 lorsque le score est 10,0, et la porte de couverture échoue à 100 % lorsque le résultat est inférieur. Ces essais prouvent le comportement bloquant des commandes, mais pas l’historique Jenkins rouge demandé dans le scénario TP5.
+
+## 6. Sécurité, limites et conditions de complétion
+
+Aucun secret ThingSpeak n’est requis par ces tests simulés et aucun secret n’a été ajouté au pipeline ou à l’archive. Cette observation ne remplace pas un audit historique complet du dépôt Git.
+
+Les limites suivantes restent explicites :
+
+- pas de validation du firmware STM32 sur une toolchain installée ni de test sur matériel réel ;
+- pas de SonarQube ni de Quality Gate distante ;
+- pas de Nexus, de publication distante ou de vérification d’immutabilité par rejeu ;
+- pas d’environnement staging, d’approbation de livraison ou de déploiement OTA ;
+- pas de build Jenkins de la dernière révision avec les trois nouveaux tests et le stage de vérification d’intégrité.
+
+Pour clôturer ces éléments, il faudra un agent Jenkins équipé de la toolchain STM32 si la compilation firmware est exigée, les URL et accès aux services SonarQube/Nexus, une cible de staging, une politique d’approbation OTA et un lancement Jenkins sur la révision finale. Les secrets éventuels devront être enregistrés dans le magasin de credentials Jenkins, jamais dans le dépôt.
+
+## 7. Conclusion
+
+La partie CI adaptée à la simulation Python est opérationnelle et sa révision actuelle a passé les contrôles locaux : 54 tests, 98 % de couverture, Pylint 10/10, compilation, paquet reproductible et empreinte vérifiée. Jenkins a également validé une révision antérieure de ce pipeline adapté. La suite du TP5 qui dépend d’infrastructures de livraison ou d’un banc matériel demeure à réaliser avec les ressources correspondantes ; elle n’est pas simulée ni déclarée terminée dans ce rapport.

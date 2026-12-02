@@ -75,6 +75,18 @@ pipeline {
                 }
             }
         }
+
+        stage('Verify package integrity') {
+            steps {
+                script {
+                    if (isUnix()) {
+                        sh 'python3 tools/verify_package.py --package dist/smart-monitoring-simulation.zip --checksums dist/SHA256SUMS'
+                    } else {
+                        bat 'py -3 tools\\verify_package.py --package dist\\smart-monitoring-simulation.zip --checksums dist\\SHA256SUMS'
+                    }
+                }
+            }
+        }
     }
 
     post {

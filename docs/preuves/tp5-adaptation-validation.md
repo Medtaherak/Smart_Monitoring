@@ -1,40 +1,37 @@
-# Validation locale de l'adaptation TP5
+# Validation de l’adaptation TP5 — Smart_Monitoring
 
-**Date :** 2 décembre 2026
+**Mise à jour :** 2 décembre 2026
 **Branche :** `ci/adaptation-smart-monitoring`
-**Environnement :** Windows, Python 3.13.17, virtualenv local ignoré par Git.
 
-## Étapes adaptées vérifiées
+## Validation locale de la révision actuelle
 
-| Étape | Résultat local |
+Environnement : Windows, Python 3.13.17, environnement virtuel du dépôt.
+
+| Contrôle | Résultat |
 |---|---|
-| Build Python | `python -m compileall -q Simulation` réussi. |
-| Analyse statique | Pylint 4.1.5, score 10.00/10; seuil configuré à 10.0. |
-| Tests et couverture | 51 tests réussis; couverture combinée lignes/branches 97.57 %, affichée 98 %; seuil du pipeline 85 %. |
-| Package | ZIP créé avec README, modules de simulation et dépendance runtime. |
-| Intégrité du package | Empreinte SHA-256 générée et comparée au ZIP; correspondance confirmée. |
+| `compileall -q Simulation tools` | Réussi |
+| Pylint sur `Simulation/detection.py` et `Simulation/simulation_esp8266.py` | 10,00/10 |
+| Pytest sur `Simulation/tests` | 54 réussis |
+| Couverture combinée lignes et branches | 97,70 % (98 % arrondi) |
+| Création de l’archive de simulation | Réussie |
+| Reproductibilité | Deux ZIP produits à partir des mêmes entrées sont identiques octet par octet |
+| Vérification du manifeste SHA-256 | Réussie |
+| Détection d’une archive altérée | Le test négatif confirme l’échec de vérification attendu |
 
-## Vérification des portes
+Les trois nouveaux tests vérifient la reproductibilité, l’acceptation d’une somme valide et le rejet d’une archive altérée.
 
-Pour contrôler le comportement de blocage sans modifier le code du projet, les seuils ont été forcés temporairement au-delà des résultats observés :
+## Builds Jenkins observés
 
-- Pylint a retourné un code d’échec avec un seuil de 10.1 alors que le score observé était 10.00/10.
-- Pytest a exécuté les 51 tests, puis a échoué la porte de couverture avec un seuil de 100 % alors que la couverture était 97.57 %.
-- Avec les seuils réels du pipeline (Pylint 10.0 et couverture 85 %), les contrôles locaux ont réussi.
-
-Il s'agit de vérifications locales du comportement des commandes, pas de builds Jenkins rouges/verts. Aucun défaut n'a été injecté dans les sources et aucun historique de builds d'injection Jenkins n'est revendiqué.
-
-## Validation Jenkins
-
-Le Jenkinsfile adapté a été exécuté par le job Jenkins local après correction de la disponibilité de Python 3.13 pour le service Jenkins.
-
-| Build Jenkins | Source | Résultat |
+| Build | Source | Résultat et limites |
 |---|---|---|
-| #4 | `ci/adaptation-smart-monitoring`, commit `621c5d9` | Succès; compilation Python; Pylint 10,00/10; 51 tests réussis; couverture lignes/branches 97,57 %; seuil de 85 % dépassé; ZIP, `SHA256SUMS` et rapport XML de couverture archivés. |
-| #6 | `main`, commit `691e409` | Succès; 51 tests réussis; couverture lignes de 98 %; le job a été remis sur le dépôt amont et la branche `main`. Ce build utilise le Jenkinsfile présent sur `main` et ne valide pas les étapes Pylint et package du Jenkinsfile TP5 de la branche d'adaptation. |
+| #4 | `ci/adaptation-smart-monitoring`, commit `621c5d9` | Réussi : 51 tests, Pylint 10/10, couverture combinée 97,57 %, compilation Python, ZIP et empreinte archivés. Il précède l’ajout de l’étape Jenkins distincte `Verify package integrity`. |
+| #5 | Branche d’adaptation | Réussi sur le pipeline précédent, déclenché pendant un changement temporaire de configuration. |
+| #6 | `main`, commit `691e409` | Réussi : 51 tests et couverture lignes 98 %, avec le Jenkinsfile historique de `main`; ne valide pas les nouveaux stages de l’adaptation. |
 
-Le build #5 a été déclenché automatiquement pendant le changement temporaire de configuration Jenkins et a également réussi sur la branche d'adaptation. Le job est ensuite revenu à sa configuration habituelle `Medtaherak/Smart_Monitoring`, branche `main`.
+Le Stage View de #4 indiquait environ 1 min 9 s : dépendances 30 s, compilation 1 s, Pylint 7 s, tests/couverture 6 s, paquetage 1 s et post-actions environ 0,56 s. Ces temps ne sont pas ceux de la révision actuelle.
 
-## Portée non validée
+**État de preuve :** les dernières modifications sont validées en local ; un nouveau build Jenkins de la révision finale reste nécessaire. Les builds historiques ci-dessus ne sont pas utilisés pour prétendre que ce nouveau build a déjà eu lieu.
 
-SonarQube, Nexus, Docker Compose de plateforme, déploiement staging et promotion OTA ne sont pas configurés. La simulation est testée avec des appels réseau simulés; aucun test sur matériel réel ni publication ThingSpeak n'a été effectué par ce pipeline.
+## Limites d’infrastructure
+
+SonarQube, son webhook et Quality Gate; Nexus et son contrôle d’immutabilité; Docker Compose d’intégration; staging; approbation OTA; toolchain de compilation STM32; et tests sur matériel réel ne sont pas configurés ou disponibles dans l’environnement validé. Les tests ThingSpeak utilisent des appels simulés et ne publient pas de données réelles.
