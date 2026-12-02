@@ -19,7 +19,7 @@ La revue porte sur les changements proposés par les trois autres membres et sur
 
 | Membre, fichier et lignes sur sa révision | Constat et conséquence | Priorité, recommandation et décision |
 |---|---|---|
-| Kossay · Simulation/tests/test_detection.py, 107–127 | Le test documente la zone entre seuil et jeu synthétique, puis compare le classement des trois scénarios avec le drapeau envoyé au serveur. Cela couvre une incohérence entre simulation et télémétrie. | Accepté pour la simulation. Conserver la distinction entre les seuils du jeu et les seuils proposés pour le prototype. |
+| Kossay · Simulation/tests/test_detection.py, 107–127 | Le test documente la zone entre seuil et jeu synthétique, puis compare le classement des trois scénarios avec le drapeau envoyé au serveur. Cela couvre une incohérence entre simulation et télémétrie. | Tests relus. Le classement à 5,4 A reste une décision provisoire à valider avec Taher. |
 | Med Taher · Simulation/simulation_esp8266.py, 59–72 | Un HTTP 200 avec un texte vide, négatif ou non numérique satisfait le critère « différent de 0 ». L’affichage de l’exception réseau peut inclure l’URL de requête avec ses paramètres. | Constat historique sur la version fermée. La PR 3 intégrée vérifie un identifiant positif et limite les informations affichées lors des erreurs réseau. Aucune fusion de la PR 2 à effectuer. |
 | Mohamed Amine · Simulation/simulation_esp8266.py, 67–98 et Simulation/tests/test_simulation_esp8266.py, 62–95 | L’envoi distingue erreur réseau, HTTP refusé, réponse illisible et identifiant non positif. Les tests injectent un transport factice et contrôlent le texte affiché. | Accepté pour le transport simulé. Amélioration mineure : tester explicitement un identifiant négatif et une réponse vide. Pour un déploiement, vérifier aussi la configuration des journaux du proxy. |
 
@@ -65,8 +65,12 @@ Les 51 tests du contrôle initial ont été exécutés après la fusion de la PR
 | Membre | Retour documenté | Confirmation attendue |
 |---|---|---|
 | Med Taher | A validé explicitement la formulation sur la fermeture sans fusion et la reprise des corrections utiles dans son message transmis à Ayoub. | Retour reçu. |
-| Kossay | [Approbation globale de la PR 6](https://github.com/Medtaherak/Smart_Monitoring/pull/6#pullrequestreview-6129963194). | Confirmer explicitement la docstring de SimulationParams dans Simulation/detection.py et le constat sur les seuils synthétiques. |
+| Kossay | [Approbation globale de la PR 6](https://github.com/Medtaherak/Smart_Monitoring/pull/6#pullrequestreview-6129963194). | Retour reçu le 2 décembre par message transmis à Ayoub. Kossay confirme la docstring de SimulationParams et le comportement aux limites. La décision sur la zone intermédiaire reste ouverte avec Taher. |
 | Mohamed Amine | Demande de revue adressée sur la PR 6. Le retour sur les essais ThingSpeak ne couvre pas les deux questions ci-contre. | Confirmer la docstring de main() dans Simulation/simulation_esp8266.py et le constat sur les réponses ThingSpeak invalides. |
+
+Kossay confirme que 5,0 A et 50 °C sont des paramètres de simulation. Leur utilisation comme seuils de sécurité sort du périmètre validé. À température normale, `test_valeurs_limites` vérifie que 4,99 A et 5,0 A donnent `NORMAL` et que 5,01 A donne `SURINTENSITE`.
+
+Le jeu synthétique couvre 2 à 3 A en fonctionnement normal et commence à 5,8 A pour la surintensité. Pour un courant supérieur à 3 A et inférieur ou égal à 5,0 A, le simulateur renvoie `NORMAL` à température normale, même hors de la plage normale du jeu. Dans l’intervalle ouvert entre 5,0 et 5,8 A, le jeu ne fixe aucun classement. Le test `test_zone_entre_seuil_de_simulation_et_jeu_de_donnees` documente le choix actuel pour 5,4 A, classé `SURINTENSITE` par le seuil de simulation. **Décision provisoire, à valider avec Taher avant de la retenir comme exigence de l’équipe.**
 
 Consigner pour chaque réponse la date, le lien du commentaire et la décision ou la correction correspondante. Le contrôle SonarQube reste en attente de l’environnement. Pylint sur les deux modules applicatifs de main à 691e409 donne 10,00/10.
 
@@ -90,4 +94,4 @@ La PR #11 centralise les imports via `pythonpath = Simulation` dans pytest.ini. 
 
 **SonarQube.** Aucun exécutable sonar-scanner ni Docker CLI dans le PATH de cet environnement de revue. Aucune URL de serveur ni clé de projet fournie pour cette analyse. Exécution impossible dans ces conditions. Aucun rapport, score ou Quality Gate disponible.
 
-**Avant livraison.** Recueillir les deux confirmations du tableau de suivi, faire décider par l’équipe quelles PR intégrer, puis relever le nouveau SHA de main et y rejouer Pytest et Pylint. Si les trois PR sont intégrées telles que testées, 54 tests sont attendus. L’accord collectif doit identifier le SHA et le nom du tag. Aucun tag créé dans cette revue.
+**Avant livraison.** Recueillir le retour d’Amine et la décision de Taher sur la zone intermédiaire. Kossay propose de fusionner successivement les PR #10, #11 et #9. La PR #2 est déjà fermée sans fusion. Après les fusions retenues, synchroniser main, relever son SHA, relancer Pytest et Pylint et vérifier que le dépôt est propre. Si les trois PR sont intégrées telles que testées, 54 tests sont attendus. L’accord collectif doit identifier le SHA et le nom du tag. Aucun tag créé dans cette revue.
