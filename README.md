@@ -66,4 +66,6 @@ Les commandes de reproduction, la portée des contrôles et les points ouverts f
 
 ## Intégration continue Jenkins
 
-Le [pipeline Jenkins](Jenkinsfile) installe les dépendances de développement, exécute les tests Python et publie les rapports JUnit et de couverture. La [configuration Jenkins](docs/jenkins-ci.md) décrit la création du pipeline multibranche. Les tests utilisent des appels réseau simulés et ne nécessitent pas de clé ThingSpeak.
+Le [pipeline Jenkins](Jenkinsfile) vérifie la syntaxe, analyse le code Python, exécute les tests et la porte de couverture, puis archive un paquet ZIP avec son empreinte SHA-256. La [configuration Jenkins](docs/jenkins-ci.md) décrit le job SCM utilisé. Les tests utilisent des appels réseau simulés et ne nécessitent pas de clé ThingSpeak.
+
+L'adaptation des étapes pertinentes du TP5 au périmètre Smart_Monitoring et ses limites sont documentées dans le [rapport intermédiaire](docs/rapport-intermediaire.md).
