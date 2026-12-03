@@ -3,7 +3,7 @@
 **Projet :** Smart_Monitoring — surveillance intelligente et détection d’anomalies
 **Auteur :** Mohamed Amine Ayouni
 **Équipe :** Med Taher Akrimi, Kossay Yahyaoui, Mohamed Amine Ayouni et Ayoub Bourguiba
-**Date de mise à jour :** 2 décembre 2026
+**Date de mise à jour :** 3 décembre 2026
 **Branche de travail :** `ci/adaptation-smart-monitoring`
 
 ## 1. Résumé
@@ -12,7 +12,7 @@ Ce travail transpose au dépôt Smart_Monitoring les pratiques d’intégration 
 
 Le Jenkinsfile comprend l’installation des dépendances, la compilation de syntaxe Python, Pylint, les tests avec couverture, la création d’une archive et une vérification SHA-256. Le paquet est désormais construit de façon reproductible : mêmes sources, mêmes octets d’archive et même empreinte. Les contrôles locaux sur la révision actuelle ont réussi : **56 tests**, **97,81 % de couverture combinée lignes/branches** (98 % arrondi), **Pylint 10/10**, compilation Python et validation de l’empreinte.
 
-Le build Jenkins #7 a validé le commit `8695546` de la branche d’adaptation : 54 tests, couverture combinée de 97,70 %, Pylint 10/10, compilation Python, création du ZIP et vérification SHA-256. Deux tests ThingSpeak ajoutés ensuite (réponse vide et identifiant négatif) passent localement; ils ne sont pas encore couverts par un build Jenkins. Le job a ensuite été remis sur le dépôt amont et la branche `main`.
+La PR #10 a été approuvée puis fusionnée dans `main`. Le build Jenkins #9 a ensuite validé le commit de fusion `bbd11554b30303e3baac79cc3ba7c6cdf8112bac` : **56 tests réussis**, **97,81 % de couverture combinée lignes/branches**, **Pylint 10/10**, compilation Python, création du ZIP et contrôle SHA-256 réussis. Les deux tests ThingSpeak ajoutés (réponse vide et identifiant négatif) sont ainsi couverts par ce build sur `main`.
 
 ## 2. Projet et périmètre
 
@@ -30,7 +30,7 @@ Dépôt Git → Jenkins → dépendances Python → compilation de syntaxe
 → contrôle SHA-256 → rapports et paquet archivés par Jenkins
 ```
 
-Le job Jenkins `Smart-Monitoring-CI` a été configuré temporairement depuis le dépôt fork et la branche de travail pour l’exécution de validation #7. Le Jenkinsfile utilise `py -3` sur Windows, nécessaire pour l’agent local, et `python3` sur Unix. Une interrogation périodique du dépôt est configurée dans le Jenkinsfile. Après le build, la configuration habituelle du job a été restaurée sur le dépôt amont `Medtaherak/Smart_Monitoring` et la branche `*/main` ; le job ne suit donc pas en permanence la branche de travail.
+Le job Jenkins `Smart-Monitoring-CI` pointe sur le dépôt amont `Medtaherak/Smart_Monitoring` et la branche `*/main`. Après la fusion de la PR #10, le build #9 a récupéré automatiquement la révision de fusion et exécuté le Jenkinsfile présent dans `main`. Le Jenkinsfile utilise `py -3` sur Windows et `python3` sur Unix, avec une interrogation périodique du dépôt.
 
 | Étape | Contrôle appliqué | Résultat attendu |
 |---|---|---|
@@ -68,25 +68,26 @@ Trois tests couvrent les nouveaux outils : reproductibilité de l’archive, acc
 | #4 | Branche `ci/adaptation-smart-monitoring`, commit `621c5d9` | Succès ; compilation Python ; Pylint 10/10 ; 51 tests ; couverture combinée 97,57 % ; ZIP, somme SHA-256 et rapport XML archivés | Valide les stages du Jenkinsfile adapté à cette révision, avant l’ajout du contrôle SHA-256 séparé |
 | #5 | Branche d’adaptation, déclenché lors d’un changement temporaire de configuration | Succès | Exécution de la version précédente du pipeline adapté |
 | #6 | `main`, commit `691e409` | Succès ; 51 tests ; couverture lignes 98 % | Jenkinsfile historique de `main`, ne valide pas les nouvelles étapes Pylint, package et vérification d’intégrité |
-| #7 | `ci/adaptation-smart-monitoring`, commit `8695546711493830ddb1cb96a8c1751f613e4d79` | **Succès en 46 s** ; compilation Python ; Pylint 10/10 ; **54 tests réussis** ; couverture combinée 97,70 % ; ZIP, manifeste SHA-256 et couverture archivés ; étape `Verify package integrity` réussie | Valide la révision finale de l’adaptation et les nouveaux tests et contrôles de paquetage |
+| #7 | `ci/adaptation-smart-monitoring`, commit `8695546711493830ddb1cb96a8c1751f613e4d79` | **Succès en 46 s** ; compilation Python ; Pylint 10/10 ; **54 tests réussis** ; couverture combinée 97,70 % ; ZIP, manifeste SHA-256 et couverture archivés ; étape `Verify package integrity` réussie | Valide l’itération précédente, avant les deux tests ThingSpeak ajoutés ensuite |
+| #9 | `main`, commit de fusion `bbd11554b30303e3baac79cc3ba7c6cdf8112bac` (PR #10) | **Succès** ; compilation Python ; Pylint 10/10 ; **56 tests réussis** ; couverture combinée 97,81 % ; ZIP créé, manifeste SHA-256 vérifié, rapports JUnit/couverture et artefacts archivés | Valide la PR #10 fusionnée et les deux tests ThingSpeak supplémentaires sur `main` |
 
-Le Stage View du build #4 indiquait environ **1 min 9 s** au total ; le build #7 de la révision finale a pris **46 s**. Les durées par étape du build #4 ne sont pas utilisées comme mesure du build #7.
+Le Stage View du build #4 indiquait environ **1 min 9 s** au total ; le build #7 de la révision précédente a pris **46 s**. Les durées affichées pendant le build #9 n’étaient pas stabilisées dans la console consultée ; aucune durée précise n’est donc revendiquée ici.
 
 ## 5. Correspondance avec le TP5
 
 | Élément du TP5 | Adaptation au projet | État |
 |---|---|---|
-| Dépôt et pipeline versionné | Jenkinsfile versionné sur la branche `ci/adaptation-smart-monitoring` | Réalisé ; build #7 valide la révision finale |
+| Dépôt et pipeline versionné | Jenkinsfile versionné et intégré à `main` par la PR #10 | Réalisé ; build #9 valide la révision fusionnée |
 | Build reproductible | Dépendances Python déclarées ; archive ZIP à métadonnées déterministes | Réalisé pour la simulation Python ; image Docker épinglée absente |
 | Analyse statique | Pylint avec seuil bloquant 10/10 | Réalisé pour les modules Python ciblés |
-| Tests et qualité | Pytest, JUnit, couverture de branches et seuil 85 % | Réalisé ; 54 tests locaux et Jenkins sur la révision finale |
+| Tests et qualité | Pytest, JUnit, couverture de branches et seuil 85 % | Réalisé ; 56 tests et 97,81 % sur le build #9 de `main` |
 | Porte SonarQube | Aucun serveur, scanner, projet ou webhook n’est configuré | Non réalisé ; Pylint n’est pas présenté comme SonarQube |
 | Intégration conteneurisée | Tests réseau simulés ; aucun Compose de services de test | Non réalisé / non adapté aux services actuellement présents |
-| Artefact et intégrité | ZIP reproductible, empreinte SHA-256 et vérification avant archivage | ZIP et somme vérifiés puis archivés par Jenkins #7 ; publication Nexus et preuve d’immutabilité distante absentes |
+| Artefact et intégrité | ZIP reproductible, empreinte SHA-256 et vérification avant archivage | ZIP et somme vérifiés puis archivés par Jenkins #9 ; publication Nexus et preuve d’immutabilité distante absentes |
 | Tag de version | Aucun tag `v0.3.0` créé | À décider par l’équipe après validation de la version livrable |
 | Staging et approbation | Aucun environnement staging ou étape de promotion configurés | Non réalisé ; cible et procédure d’approbation à fournir |
 | Déploiement pilote / OTA | Pas de flotte cible ni de journal OTA dans le périmètre testé | Non réalisé ; aucune preuve matérielle revendiquée |
-| Historique rouge/vert de Jenkins | Builds adaptés #4 et #5 réussis ; #6 valide l’ancien pipeline sur main | Injection de seuils vérifiée localement, sans build Jenkins rouge dédié |
+| Historique rouge/vert de Jenkins | Builds #4, #5, #7 et #9 réussis ; #9 valide le Jenkinsfile fusionné sur `main` | Injection de seuils vérifiée localement, sans build Jenkins rouge dédié |
 
 Les seuils ont aussi été testés localement avec des valeurs volontairement impossibles : Pylint échoue avec 10,1 lorsque le score est 10,0, et la porte de couverture échoue à 100 % lorsque le résultat est inférieur. Ces essais prouvent le comportement bloquant des commandes, mais pas l’historique Jenkins rouge demandé dans le scénario TP5.
 
@@ -106,4 +107,4 @@ Pour traiter ces éléments, il faudra un agent Jenkins équipé de la toolchain
 
 ## 7. Conclusion
 
-La partie CI adaptée à la simulation Python est opérationnelle. La dernière révision a passé les contrôles locaux : 56 tests, 97,81 % de couverture et Pylint 10/10. Le build Jenkins #7 validait la révision précédente à 54 tests et 97,70 %; un nouveau build est nécessaire pour valider les deux nouveaux cas. La suite du TP5 qui dépend d’infrastructures de livraison ou d’un banc matériel demeure à réaliser avec les ressources correspondantes ; elle n’est pas simulée ni déclarée terminée dans ce rapport.
+La partie CI adaptée à la simulation Python est intégrée à `main` et validée par le build Jenkins #9 : 56 tests réussis, couverture combinée de 97,81 %, Pylint 10/10, compilation Python et contrôle SHA-256 réussis. Les volets qui nécessitent des infrastructures non disponibles — SonarQube, Nexus, staging, OTA et validation sur carte STM32 — restent explicitement hors du périmètre réalisé et requièrent les ressources décrites dans ce rapport.
