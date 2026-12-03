@@ -1,7 +1,7 @@
 # Validation de l’adaptation TP5 — Smart_Monitoring
 
-**Mise à jour :** 2 décembre 2026
-**Branche :** `ci/adaptation-smart-monitoring`
+**Mise à jour :** 3 décembre 2026
+**Branche validée :** `main` (PR #10 fusionnée)
 
 ## Validation locale de la révision actuelle
 
@@ -11,7 +11,7 @@ Environnement : Windows, Python 3.13.17, environnement virtuel du dépôt.
 |---|---|
 | `compileall -q Simulation tools` | Réussi |
 | Pylint sur `Simulation/detection.py` et `Simulation/simulation_esp8266.py` | 10,00/10 |
-| Pytest sur `Simulation/tests` | 56 réussis, dont deux cas ThingSpeak ajoutés après Jenkins #7 |
+| Pytest sur `Simulation/tests` | 56 réussis, dont les deux cas ThingSpeak (réponse vide et identifiant négatif) |
 | Couverture combinée lignes et branches | 97,81 % (98 % arrondi) |
 | Création de l’archive de simulation | Réussie |
 | Reproductibilité | Deux ZIP produits à partir des mêmes entrées sont identiques octet par octet |
@@ -28,10 +28,11 @@ Les trois tests de paquetage vérifient la reproductibilité, l’acceptation d�
 | #5 | Branche d’adaptation | Réussi sur le pipeline précédent, déclenché pendant un changement temporaire de configuration. |
 | #6 | `main`, commit `691e409` | Réussi : 51 tests et couverture lignes 98 %, avec le Jenkinsfile historique de `main`; ne valide pas les nouveaux stages de l’adaptation. |
 | #7 | `ci/adaptation-smart-monitoring`, commit `8695546711493830ddb1cb96a8c1751f613e4d79` | **Réussi en 46 s** : compilation Python, Pylint 10/10, **54 tests**, couverture combinée 97,70 %, ZIP et `SHA256SUMS` archivés ; `Verify package integrity` réussi. |
+| #9 | `main`, commit `bbd11554b30303e3baac79cc3ba7c6cdf8112bac`, fusion de la PR #10 | **Réussi** : compilation Python, Pylint 10/10, **56 tests**, couverture combinée 97,81 %, ZIP créé, SHA-256 vérifié, rapports et artefacts archivés. |
 
 Le Stage View de #4 indiquait environ 1 min 9 s. Le build final #7 a duré 46 s ; les durées détaillées de #4 ne sont pas extrapolées au build #7.
 
-**État de preuve :** le build #7 valide le commit `8695546` et tous les stages du Jenkinsfile adapté, y compris l’étape de contrôle SHA-256, avec 54 tests. Les deux tests ThingSpeak ajoutés ensuite passent localement, mais nécessitent un nouveau build Jenkins pour être validés par CI. Le job Jenkins a été restauré sur le dépôt amont et `*/main`.
+**État de preuve :** la PR #10 est fusionnée dans `main`. Le build #9 valide la révision de fusion `bbd11554` et les 56 tests, y compris les deux cas ThingSpeak ajoutés. Tous les stages du Jenkinsfile adapté sont passés. Le job `Smart-Monitoring-CI` est conservé sur le dépôt amont `Medtaherak/Smart_Monitoring` et `*/main`. Les artefacts du build sont consultables dans [Jenkins build #9](http://localhost:8080/job/Smart-Monitoring-CI/9/).
 
 ## Limites d’infrastructure
 
