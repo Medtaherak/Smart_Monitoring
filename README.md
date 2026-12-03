@@ -59,10 +59,12 @@ Ayoub suit l’historique Git, examine un changement de chaque coéquipier et ra
 | Branches, fusions et revue croisée | [Historique Git](docs/preuves/historique-git.png), [revue des trois contributions](docs/revue-devops.md) et [exercice de conflit résolu](docs/preuves/conflit-exercice.txt). |
 | Qualité Python | Pylint sur les deux modules applicatifs, [avant](docs/preuves/pylint-avant.txt) et [après](docs/preuves/pylint-apres.txt) deux corrections de documentation. |
 | Contrôle C et secrets | [Sortie cppcheck](docs/preuves/cppcheck.txt) et [contrôle ciblé des fichiers sensibles](docs/preuves/secrets.md). |
-| Tests après fusion | [51 tests Python réussis](docs/preuves/pytest.txt) sur `d9a7737`, après intégration des PR n° 1 et 3. |
+| Tests historiques du 1er décembre 2026 | [51 tests Python réussis](docs/preuves/pytest.txt) sur `d9a7737`, après intégration des PR n° 1 et 3. |
 | SonarQube et version | Analyse conditionnée à un serveur et un scanner disponibles. Après accord sur le périmètre final, rejouer les tests sur le commit de livraison, puis créer le tag selon la convention du groupe. |
 
-Le contrôle du 2 décembre sur main à `cc8c385` donne 51 tests réussis et 10/10 sur les deux modules Python. La [preuve datée](docs/preuves/controle-2026-12-02.txt) couvre aussi la PR #11 et la fusion locale des PR #9 à #11. La clôture attend les retours ciblés et la validation collective.
+**État au 3 décembre 2026.** Les PR #10 et #11 sont intégrées dans `main`. Le build Jenkins #9 a testé le commit de fusion de la #10 (`bbd11554b30303e3baac79cc3ba7c6cdf8112bac`) avant la fusion de la #11. Résultats sur la simulation Python : **56 tests réussis**, **97,81 % de couverture lignes/branches**, **Pylint 10/10** et **vérification SHA-256 du ZIP réussie**. [Preuve Jenkins #9](https://github.com/Medtaherak/Smart_Monitoring/blob/d6e41fbacd30ad4b95e9cbca225dbf96e8df4f3a/docs/preuves/jenkins-build-9-main.md).
+
+Les [contrôles du 2 décembre](docs/preuves/controle-2026-12-02.txt) conservent les sorties et les SHA des essais antérieurs. SonarQube reste en attente faute d’environnement disponible. Après la fusion de la PR #9, l’équipe validera le SHA de `main` retesté et le tag proposé `v1.0.0`.
 
 Les commandes de reproduction, la portée des contrôles et les points ouverts figurent dans le [rapport du lot 4](docs/revue-devops.md).
 

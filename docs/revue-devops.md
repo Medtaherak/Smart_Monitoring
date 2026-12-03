@@ -1,6 +1,6 @@
 # Rapport de revue DevOps — Smart Monitoring
 
-**Lot 4 · Ayoub Bourguiba · 2 décembre 2026**
+**Lot 4 · Ayoub Bourguiba · Mise à jour du 3 décembre 2026**
 
 La revue porte sur les changements proposés par les trois autres membres et sur la version intégrée de la simulation. Les décisions ci-dessous sont des conclusions techniques à discuter en équipe. Seules les actions visibles dans GitHub constituent des approbations officielles.
 
@@ -12,6 +12,10 @@ La revue porte sur les changements proposés par les trois autres membres et sur
 | Med Taher Akrimi, [PR 2](https://github.com/Medtaherak/Smart_Monitoring/pull/2) | e249bf8 | Fermée sans fusion (GitHub : closed, merged=false). Les corrections utiles ont été reprises dans les contributions intégrées, selon le retour de Med Taher. |
 | Mohamed Amine Ayouni, [PR 3](https://github.com/Medtaherak/Smart_Monitoring/pull/3) | 1041bb9 | Intégrée par 54936c3 |
 | Ayoub Bourguiba, [PR 4](https://github.com/Medtaherak/Smart_Monitoring/pull/4) | 6da2e30 | Intégrée dans main par cc8c385. Approbation de Kossay visible dans la capture du 30 novembre |
+| Ayoub Bourguiba, PR #9 | `19911cb` avant cette actualisation | Rapport du Lot 4 en dernière revue |
+| Mohamed Amine Ayouni, PR #10 | `a889c8b` | Pipeline et tests ThingSpeak intégrés par `bbd11554` |
+| Kossay Yahyaoui, PR #11 | `113a064` | Tests du Lot 2 intégrés par `262e9f9` |
+| Mohamed Amine Ayouni, PR #12 | `d6e41fb` | Preuve Jenkins #9 intégrée par `4da76c3` |
 
 [Sortie git log complète](preuves/historique-git.txt) · [Vue graphique de la sortie enregistrée](preuves/historique-git.png) · [Capture GitHub de la revue documentaire](preuves/capture-revue-pr4.png).
 
@@ -21,9 +25,9 @@ La revue porte sur les changements proposés par les trois autres membres et sur
 |---|---|---|
 | Kossay · Simulation/tests/test_detection.py, 107–127 | Le test documente la zone entre seuil et jeu synthétique, puis compare le classement des trois scénarios avec le drapeau envoyé au serveur. Cela couvre une incohérence entre simulation et télémétrie. | Tests relus. Le classement à 5,4 A reste une décision provisoire à valider avec Taher. |
 | Med Taher · Simulation/simulation_esp8266.py, 59–72 | Un HTTP 200 avec un texte vide, négatif ou non numérique satisfait le critère « différent de 0 ». L’affichage de l’exception réseau peut inclure l’URL de requête avec ses paramètres. | Constat historique sur la version fermée. La PR 3 intégrée vérifie un identifiant positif et limite les informations affichées lors des erreurs réseau. Aucune fusion de la PR 2 à effectuer. |
-| Mohamed Amine · Simulation/simulation_esp8266.py, 67–98 et Simulation/tests/test_simulation_esp8266.py, 62–95 | L’envoi distingue erreur réseau, HTTP refusé, réponse illisible et identifiant non positif. Les tests injectent un transport factice et contrôlent le texte affiché. | Accepté pour le transport simulé. Amélioration mineure : tester explicitement un identifiant négatif et une réponse vide. Pour un déploiement, vérifier aussi la configuration des journaux du proxy. |
+| Mohamed Amine · Simulation/simulation_esp8266.py, 67–98 et Simulation/tests/test_simulation_esp8266.py, 62–95 | L’envoi distingue erreur réseau, HTTP refusé, réponse illisible et identifiant non positif. Les tests injectent un transport factice et contrôlent le texte affiché. | Accepté pour le transport simulé. Remarque traitée dans la PR #10 par deux tests explicites. Pour un déploiement, vérifier aussi la configuration des journaux du proxy. |
 
-## 3. Exécution des contrôles
+## 3. Contrôles historiques du 1er décembre 2026
 
 Sur une copie de main à d9a7737, Python 3.12.14, pytest 9.2.0, Pylint 4.1.5 et cppcheck 2.22.0. Les tests portent sur la simulation PC et utilisent des doubles pour les appels réseau.
 
@@ -62,11 +66,11 @@ Les 51 tests du contrôle initial ont été exécutés après la fusion de la PR
 
 ### Suivi des retours
 
-| Membre | Retour documenté | Confirmation attendue |
+| Membre | Retour documenté | Décision ou point ouvert |
 |---|---|---|
 | Med Taher | A validé explicitement la formulation sur la fermeture sans fusion et la reprise des corrections utiles dans son message transmis à Ayoub. | Retour reçu. |
 | Kossay | [Approbation globale de la PR 6](https://github.com/Medtaherak/Smart_Monitoring/pull/6#pullrequestreview-6129963194). | Retour reçu le 2 décembre par message transmis à Ayoub. Kossay confirme la docstring de SimulationParams et le comportement aux limites. La décision sur la zone intermédiaire reste ouverte avec Taher. |
-| Mohamed Amine | Demande de revue adressée sur la PR 6. Le retour sur les essais ThingSpeak ne couvre pas les deux questions ci-contre. | Confirmer la docstring de main() dans Simulation/simulation_esp8266.py et le constat sur les réponses ThingSpeak invalides. |
+| Mohamed Amine | Deux tests ajoutés au commit `a889c8b` vérifient le rejet des réponses HTTP 200 avec corps vide ou identifiant `-7`. Tous deux ont réussi au build #9. | La docstring de `main()` figure dans le code analysé. La [demande de confirmation](https://github.com/Medtaherak/Smart_Monitoring/pull/9#issuecomment-7358172062) reste la dernière trace explicite retrouvée sur ce point. |
 
 Kossay confirme que 5,0 A et 50 °C sont des paramètres de simulation. Leur utilisation comme seuils de sécurité sort du périmètre validé. À température normale, `test_valeurs_limites` vérifie que 4,99 A et 5,0 A donnent `NORMAL` et que 5,01 A donne `SURINTENSITE`.
 
@@ -80,7 +84,7 @@ Dans un dépôt temporaire, deux branches ont modifié la même ligne de suivi. 
 
 Avant le tag, le groupe doit convenir du contenu de la version, examiner les retours encore attendus et confirmer les contributions incluses. Sur main synchronisée, relever le SHA, relancer pytest et Pylint, vérifier le statut avec git status et la disponibilité du numéro avec git tag --list. Après accord du groupe, créer un tag annoté sur ce SHA et pousser ce seul tag. Aucun tag de livraison n’a été créé lors de cette revue.
 
-## 5. Vérification du 2 décembre et revue de la PR #11
+## 5. Vérification du 2 décembre 2026 et revue de la PR #11
 
 | Version | Pytest | Pylint 4.1.5 |
 |---|---:|---|
@@ -94,4 +98,10 @@ La PR #11 centralise les imports via `pythonpath = Simulation` dans pytest.ini. 
 
 **SonarQube.** Aucun exécutable sonar-scanner ni Docker CLI dans le PATH de cet environnement de revue. Aucune URL de serveur ni clé de projet fournie pour cette analyse. Exécution impossible dans ces conditions. Aucun rapport, score ou Quality Gate disponible.
 
-**Avant livraison.** Recueillir le retour d’Amine et la décision de Taher sur la zone intermédiaire. Kossay propose de fusionner successivement les PR #10, #11 et #9. La PR #2 est déjà fermée sans fusion. Après les fusions retenues, synchroniser main, relever son SHA, relancer Pytest et Pylint et vérifier que le dépôt est propre. Si les trois PR sont intégrées telles que testées, 54 tests sont attendus. L’accord collectif doit identifier le SHA et le nom du tag. Aucun tag créé dans cette revue.
+## 6. Build Jenkins #9 et préparation de la livraison · 3 décembre 2026
+
+Le job `Smart-Monitoring-CI` a réussi sur `main` au commit `bbd11554b30303e3baac79cc3ba7c6cdf8112bac` (fusion de la PR #10). Pytest a réussi les **56 tests**. La couverture combinée lignes et branches atteint **97,81 %** pour un seuil de 85 %. Pylint donne **10/10** sur les deux modules applicatifs. L’empreinte SHA-256 recalculée pour le ZIP correspond au manifeste `SHA256SUMS`. Jenkins a enregistré le rapport JUnit et archivé les artefacts. [Preuve du build #9](https://github.com/Medtaherak/Smart_Monitoring/blob/d6e41fbacd30ad4b95e9cbca225dbf96e8df4f3a/docs/preuves/jenkins-build-9-main.md).
+
+La PR #12 a ensuite intégré cette preuve, puis la PR #11 a été fusionnée dans `main` au SHA `262e9f90d04157067bbd12ac2c7c427f0c5e89f8`. Le build #9 précède ces deux fusions.
+
+Après la dernière relecture et la fusion de la PR #9, Ayoub synchronisera `main`, relancera Pytest et Pylint, vérifiera la propreté du dépôt et communiquera le SHA complet testé. Le tag annoté proposé, `v1.0.0`, sera créé et poussé après validation collective de ce SHA et du numéro.
