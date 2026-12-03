@@ -95,6 +95,34 @@ def test_network_error_is_reported_without_leaking_key(capsys):
     assert "private-key-123" not in output
 
 
+def test_empty_response_is_rejected(capsys):
+    result = simulation.envoyer_donnees(
+        simulation.SCENARIOS["normal"],
+        "private-key-123",
+        http_get=lambda *args, **kwargs: FakeResponse(200, ""),
+    )
+
+    output = capsys.readouterr().out
+    assert result is False
+    assert "réponse ThingSpeak inattendue" in output
+    assert "confirmé" not in output
+    assert "private-key-123" not in output
+
+
+def test_negative_entry_id_is_rejected(capsys):
+    result = simulation.envoyer_donnees(
+        simulation.SCENARIOS["normal"],
+        "private-key-123",
+        http_get=lambda *args, **kwargs: FakeResponse(200, "-7"),
+    )
+
+    output = capsys.readouterr().out
+    assert result is False
+    assert "entrée" in output
+    assert "confirmé" not in output
+    assert "private-key-123" not in output
+
+
 def test_interval_below_16_seconds_is_rejected(capsys):
     with pytest.raises(SystemExit) as error:
         simulation.main(["--interval", "15"])

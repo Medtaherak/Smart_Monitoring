@@ -10,9 +10,9 @@
 
 Ce travail transpose au dépôt Smart_Monitoring les pratiques d’intégration et de livraison continue présentées dans le TP5. Le guide fourni porte sur un autre système, ThermoNode, et prévoit une plateforme Docker avec SonarQube, Nexus, un environnement staging et une promotion OTA. Smart_Monitoring contient une simulation ESP8266 et une application de détection d’anomalies en Python, ainsi qu’un projet STM32CubeIDE. L’adaptation cible donc les éléments qui peuvent être vérifiés et exécutés avec les sources et l’environnement actuellement disponibles.
 
-Le Jenkinsfile comprend l’installation des dépendances, la compilation de syntaxe Python, Pylint, les tests avec couverture, la création d’une archive et une vérification SHA-256. Le paquet est désormais construit de façon reproductible : mêmes sources, mêmes octets d’archive et même empreinte. Les contrôles locaux sur la révision actuelle ont réussi : **54 tests**, **98 % de couverture combinée lignes/branches**, **Pylint 10/10**, compilation Python et validation de l’empreinte.
+Le Jenkinsfile comprend l’installation des dépendances, la compilation de syntaxe Python, Pylint, les tests avec couverture, la création d’une archive et une vérification SHA-256. Le paquet est désormais construit de façon reproductible : mêmes sources, mêmes octets d’archive et même empreinte. Les contrôles locaux sur la révision actuelle ont réussi : **56 tests**, **97,81 % de couverture combinée lignes/branches** (98 % arrondi), **Pylint 10/10**, compilation Python et validation de l’empreinte.
 
-Le build Jenkins #7 a validé le commit final `8695546` de la branche d’adaptation : 54 tests, couverture combinée de 97,70 %, Pylint 10/10, compilation Python, création du ZIP et vérification SHA-256. Le job a ensuite été remis sur le dépôt amont et la branche `main`.
+Le build Jenkins #7 a validé le commit `8695546` de la branche d’adaptation : 54 tests, couverture combinée de 97,70 %, Pylint 10/10, compilation Python, création du ZIP et vérification SHA-256. Deux tests ThingSpeak ajoutés ensuite (réponse vide et identifiant négatif) passent localement; ils ne sont pas encore couverts par un build Jenkins. Le job a ensuite été remis sur le dépôt amont et la branche `main`.
 
 ## 2. Projet et périmètre
 
@@ -52,8 +52,8 @@ Les commandes ont été exécutées avec Python 3.13.17 et l’environnement vir
 
 - `compileall` sur les sources Python et les outils : réussi ;
 - Pylint 4.1.5 sur `Simulation/detection.py` et `Simulation/simulation_esp8266.py` : **10,00/10** ;
-- Pytest sur `Simulation/tests` : **54 tests réussis** ;
-- couverture combinée : **97,70 %** (98 % arrondi), contre 97,57 % sur la révision précédente à 51 tests ;
+- Pytest sur `Simulation/tests` : **56 tests réussis**, dont les deux nouveaux cas ThingSpeak (corps vide et identifiant négatif) ;
+- couverture combinée : **97,81 %** (98 % arrondi) ;
 - création du ZIP : réussie ;
 - seconde création à partir des mêmes sources : octets identiques ;
 - vérification SHA-256 du ZIP : réussie ;
@@ -106,4 +106,4 @@ Pour traiter ces éléments, il faudra un agent Jenkins équipé de la toolchain
 
 ## 7. Conclusion
 
-La partie CI adaptée à la simulation Python est opérationnelle et sa révision finale a passé les contrôles locaux et Jenkins : 54 tests, 97,70 % de couverture, Pylint 10/10, compilation, paquet reproductible et empreinte vérifiée. La suite du TP5 qui dépend d’infrastructures de livraison ou d’un banc matériel demeure à réaliser avec les ressources correspondantes ; elle n’est pas simulée ni déclarée terminée dans ce rapport.
+La partie CI adaptée à la simulation Python est opérationnelle. La dernière révision a passé les contrôles locaux : 56 tests, 97,81 % de couverture et Pylint 10/10. Le build Jenkins #7 validait la révision précédente à 54 tests et 97,70 %; un nouveau build est nécessaire pour valider les deux nouveaux cas. La suite du TP5 qui dépend d’infrastructures de livraison ou d’un banc matériel demeure à réaliser avec les ressources correspondantes ; elle n’est pas simulée ni déclarée terminée dans ce rapport.
