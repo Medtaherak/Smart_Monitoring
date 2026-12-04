@@ -1,6 +1,6 @@
 # Rapport de revue DevOps — Smart Monitoring
 
-**Lot 4 · Ayoub Bourguiba · Mise à jour du 3 décembre 2026**
+**Lot 4 · Ayoub Bourguiba · Mise à jour du 4 décembre 2026**
 
 La revue porte sur les changements proposés par les trois autres membres et sur la version intégrée de la simulation. Les décisions ci-dessous sont des conclusions techniques à discuter en équipe. Seules les actions visibles dans GitHub constituent des approbations officielles.
 
@@ -69,7 +69,7 @@ Les 51 tests du contrôle initial ont été exécutés après la fusion de la PR
 | Membre | Retour documenté | Décision ou point ouvert |
 |---|---|---|
 | Med Taher | A validé explicitement la formulation sur la fermeture sans fusion et la reprise des corrections utiles dans son message transmis à Ayoub. | Retour reçu. |
-| Kossay | [Approbation globale de la PR 6](https://github.com/Medtaherak/Smart_Monitoring/pull/6#pullrequestreview-6129963194). | Retour reçu le 2 décembre par message transmis à Ayoub. Kossay confirme la docstring de SimulationParams et le comportement aux limites. La décision sur la zone intermédiaire reste ouverte avec Taher. |
+| Kossay | Kossay confirme ses approbations des [PR #4](https://github.com/Medtaherak/Smart_Monitoring/pull/4#pullrequestreview-6121690142) et [#5](https://github.com/Medtaherak/Smart_Monitoring/pull/5#pullrequestreview-6129731313). Pour la [PR #6](https://github.com/Medtaherak/Smart_Monitoring/pull/6#pullrequestreview-6129963194), GitHub enregistre une revue `APPROVED` du compte `koussay2002` sur `fd83b23`. Kossay indique avoir approuvé uniquement les PR #4 et #5 à cette étape. La confirmation technique sur les seuils provient de son message du 2 décembre. | Retour reçu le 2 décembre par message transmis à Ayoub. Kossay confirme la docstring de SimulationParams et le comportement aux limites. La décision sur la zone intermédiaire reste ouverte avec Taher. |
 | Mohamed Amine | Deux tests ajoutés au commit `a889c8b` vérifient le rejet des réponses HTTP 200 avec corps vide ou identifiant `-7`. Tous deux ont réussi au build #9. | La docstring de `main()` figure dans le code analysé. La [demande de confirmation](https://github.com/Medtaherak/Smart_Monitoring/pull/9#issuecomment-7358172062) reste la dernière trace explicite retrouvée sur ce point. |
 
 Kossay confirme que 5,0 A et 50 °C sont des paramètres de simulation. Leur utilisation comme seuils de sécurité sort du périmètre validé. À température normale, `test_valeurs_limites` vérifie que 4,99 A et 5,0 A donnent `NORMAL` et que 5,01 A donne `SURINTENSITE`.
