@@ -1,0 +1,27 @@
+Rejeu local du 1er décembre 2026 · pytest 9.2.0 · un worktree par SHA
+Commande : python -m pytest -q Simulation/tests
+
+Fusion PR 3
+54936c3977a64a64eafd17006b430fe54e75a1db
+........                                                                 [100%]
+8 passed in 0.04s
+
+Fusion PR 1, après la PR 3
+d9a7737516436555fd9aa0ae9041558e9074692b
+...................................................                      [100%]
+51 passed in 0.06s
+
+Lot 4, deux docstrings ajoutées
+fd83b230532cf7dce10feb901433087b9f8b03a4
+...................................................                      [100%]
+51 passed in 0.06s
+
+Fusion PR 6 dans main
+0bbe6aae3093d5ba2e93776b62d2ae0df080fba2
+...................................................                      [100%]
+51 passed in 0.06s
+
+main vérifiée après fusion PR 8
+691e409b0616758699115a687f2cb816875637f1
+...................................................                      [100%]
+51 passed in 0.06s
